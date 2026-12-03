@@ -1618,3 +1618,128 @@ tests:
       - equal:
           path: spec.template.spec.containers[0].image
           value: "ghcr.io/loft-sh/vcluster-platform:4.10.0"
+
+  - it: does not mount a serving certificate by default
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: PROXY_TLS_DIR
+            value: /var/run/loft/tls
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: PROXY_TLS_CERT
+          any: true
+      - notContains:
+          path: spec.template.spec.volumes
+          content:
+            name: platform-tls
+          any: true
+
+  - it: mounts the tls secret as a volume so a rotated certificate reaches the pod
+    set:
+      tls:
+        enabled: true
+        secret: my-tls
+        crtKey: cert.pem
+        keyKey: key.pem
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: PROXY_TLS_DIR
+            value: /var/run/loft/tls
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: PROXY_TLS_CERT
+            valueFrom:
+              secretKeyRef:
+                name: my-tls
+                key: cert.pem
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: PROXY_TLS_KEY
+            valueFrom:
+              secretKeyRef:
+                name: my-tls
+                key: key.pem
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: platform-tls
+            secret:
+              secretName: my-tls
+              items:
+                - key: cert.pem
+                  path: tls.crt
+                - key: key.pem
+                  path: tls.key
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: platform-tls
+            mountPath: /var/run/loft/tls
+            readOnly: true
+
+  - it: mounts the tls secret in agent-only mode
+    set:
+      agentOnly: true
+      tls:
+        enabled: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: PROXY_TLS_DIR
+            value: /var/run/loft/tls
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: platform-tls
+            mountPath: /var/run/loft/tls
+            readOnly: true
+
+  - it: rejects a user-defined platform-tls volume when tls is enabled
+    set:
+      tls:
+        enabled: true
+      volumes:
+        - name: platform-tls
+          emptyDir: {}
+    asserts:
+      - failedTemplate:
+          errorMessage: "volumes must not define platform-tls when tls.enabled is true; the chart reserves this volume"
+
+  - it: rejects a user-defined platform-tls volume mount when tls is enabled
+    set:
+      tls:
+        enabled: true
+      volumeMounts:
+        - name: platform-tls
+          mountPath: /tls
+    asserts:
+      - failedTemplate:
+          errorMessage: "volumeMounts must not define platform-tls when tls.enabled is true; the chart reserves this volume"
+
+  - it: allows a user-defined platform-tls volume and volume mount when tls is disabled
+    set:
+      volumes:
+        - name: platform-tls
+          emptyDir: {}
+      volumeMounts:
+        - name: platform-tls
+          mountPath: /tls
+    asserts:
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: platform-tls
+            emptyDir: {}
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: platform-tls
+            mountPath: /tls

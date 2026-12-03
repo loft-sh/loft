@@ -27,6 +27,18 @@
     {{- end -}}
   {{- end -}}
 {{- end -}}
+{{- if include "loft.tlsEnabled" . -}}
+  {{- range .Values.volumes -}}
+    {{- if eq (default "" .name) "platform-tls" -}}
+      {{- fail "volumes must not define platform-tls when tls.enabled is true; the chart reserves this volume" -}}
+    {{- end -}}
+  {{- end -}}
+  {{- range .Values.volumeMounts -}}
+    {{- if eq (default "" .name) "platform-tls" -}}
+      {{- fail "volumeMounts must not define platform-tls when tls.enabled is true; the chart reserves this volume" -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
 {{- if hasKey .Values.env "LOFT_LOG_FILE" -}}
   {{- fail "env must not set LOFT_LOG_FILE; the log file path is fixed and controlled by logging.file.enabled" -}}
 {{- end -}}
@@ -120,6 +132,17 @@ spec:
           secret:
             secretName: loft-additional-ca
       {{- end }}
+      {{- if include "loft.tlsEnabled" . }}
+        # the kubelet updates the mounted key and cert when the secret is rotated and the gateway reloads them
+        - name: platform-tls
+          secret:
+            secretName: {{ .Values.tls.secret }}
+            items:
+              - key: {{ .Values.tls.crtKey }}
+                path: tls.crt
+              - key: {{ .Values.tls.keyKey }}
+                path: tls.key
+      {{- end }}
       {{- if .Values.initContainers }}
       initContainers:
 {{ toYaml .Values.initContainers | indent 6 }}
@@ -210,8 +233,11 @@ spec:
           valueFrom:
 {{ toYaml $value | indent 12 }}
         {{- end }}
-        {{- if .Values.tls }}
-        {{- if .Values.tls.enabled }}
+        {{- if include "loft.tlsEnabled" . }}
+        - name: PROXY_TLS_DIR
+          value: {{ include "loft.tlsDir" . }}
+        # still write cert and key envvars for BWC with old platform images that
+        # do not read PROXY_TLS_DIR, so they still serve the certificate
         - name: PROXY_TLS_CERT
           valueFrom:
             secretKeyRef:
@@ -222,7 +248,6 @@ spec:
             secretKeyRef:
               name: {{ .Values.tls.secret }}
               key: {{ .Values.tls.keyKey }}
-        {{- end }}
         {{- end }}
         {{- if .Values.logging }}
         - name: LOFT_LOG_ENCODING
@@ -374,6 +399,12 @@ spec:
             mountPath: /etc/ssl/certs/loft-additional-ca.crt
             readOnly: true
             subPath: ca.crt
+        {{- end }}
+        {{- if include "loft.tlsEnabled" . }}
+          # do not use subPath or TLS certs will not auto rotate inside container
+          - name: platform-tls
+            mountPath: {{ include "loft.tlsDir" . }}
+            readOnly: true
         {{- end }}
         resources:
 {{ toYaml .Values.resources | indent 10 }}
