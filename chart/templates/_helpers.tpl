@@ -105,6 +105,21 @@ Output is truthy when enabled, empty otherwise; use in {{ if include "loft.fileL
 {{- end -}}
 
 {{/*
+True when tls is set and enabled (safe when .Values.tls is nil).
+Output is truthy when enabled, empty otherwise; use in {{ if include "loft.tlsEnabled" . }}.
+*/}}
+{{- define "loft.tlsEnabled" -}}
+{{- if and .Values.tls .Values.tls.enabled }}{{ true }}{{ end -}}
+{{- end -}}
+
+{{/*
+Directory the tls secret is mounted at, read by the gateway through PROXY_TLS_DIR.
+*/}}
+{{- define "loft.tlsDir" -}}
+/var/run/loft/tls
+{{- end -}}
+
+{{/*
 True when env.LOFT_EMBEDDED_K8S is set to "true" (safe when .Values.env is nil).
 Output is truthy when enabled, empty otherwise; use in {{ if include "loft.envEmbeddedK8sEnabled" . }}.
 */}}
