@@ -14071,7 +14071,7 @@
           "type": "string"
         },
         "result": {
-          "description": "Result is Passed, TestFailed when the category recorded the node as failed, or SetupFailed when it did not test the node: it ended without recording the node, left the node out, or did not run. Unset until the attempt's Certification ended.\n\nPossible enum values:\n - `\"JoinFailed\"` is when the validation NodeClaim failed or the node did not join before the join deadline.\n - `\"Joining\"` is while the validation NodeClaim exists and its node has not joined the validation cluster.\n - `\"Passed\"` is once the Certification passed.\n - `\"Running\"` is while the Certification runs on the node.\n - `\"SetupFailed\"` is when the Certification did not test the node: its ConfigMap is missing or not understood, the Certification kind is not served in the validation cluster, the setup deadline passed, or the Certification failed without recording the node, succeeded without testing it, was deleted, or did not finish within its timeouts and the setup timeout. It is also when more than one machine validation profile with an in-band check selects the machine, or when until the setup deadline none selected it, its labels were not known, the profile was gone or its check was one this version cannot run.\n - `\"Starting\"` is once the node joined and before the Certification runs.\n - `\"TestFailed\"` is when the Certification failed and recorded the node in the failed nodes of a category. The message lists the reasons recorded for the node.",
+          "description": "Result is Passed, TestFailed when the category recorded the node as failed, or SetupFailed when it did not test the node: it ended without recording the node, left the node out, or did not run. Unset until the attempt's Certification ended.\n\nPossible enum values:\n - `\"JoinFailed\"` is when the validation NodeClaim failed or the node did not join before the join deadline.\n - `\"Joining\"` is while the validation NodeClaim exists and its node has not joined the validation cluster.\n - `\"Passed\"` is once the Certification passed.\n - `\"Running\"` is while the Certification runs on the node.\n - `\"SetupFailed\"` is when the Certification did not test the node: its ConfigMap is missing or not understood, the Certification kind is not served in the validation cluster, the setup deadline passed, or the Certification failed without recording the node, succeeded without testing it, was deleted, or did not finish within its timeouts and the setup timeout. It is also when until the setup deadline no machine validation profile with an in-band check selected the machine or its labels were not known. For a profile, it is also when until the setup deadline the profile was gone, its check was one this version cannot run or its ConfigMap was missing, when its ConfigMap is not understood, and when its template cannot run in one Certification with another profile's.\n - `\"Starting\"` is once the node joined and before the Certification runs.\n - `\"TestFailed\"` is when the Certification failed and recorded the node in the failed nodes of a category. The message lists the reasons recorded for the node.",
           "enum": [
             "JoinFailed",
             "Joining",
@@ -14098,7 +14098,7 @@
       "description": "MachineInBandValidationProfileResult is what the in-band check of one machine validation profile came to in an attempt.",
       "properties": {
         "categories": {
-          "description": "Categories holds the categories of the attempt's Certification, in the order the profile's template lists them, each with its result once the Certification ended. Empty for a check that was not set up.",
+          "description": "Categories holds the categories of the attempt's Certification that are this profile's check, in the order the profile's template lists them, each with its result once the Certification ended. Empty for a check that was not set up.",
           "items": {
             "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineInBandValidationCategoryResult"
           },
@@ -14106,7 +14106,7 @@
           "x-kubernetes-list-type": "atomic"
         },
         "message": {
-          "description": "Message says what the check is doing, or why it ended as it did. It is the attempt's message.",
+          "description": "Message says what the check is doing, or why it ended as it did.",
           "type": "string"
         },
         "name": {
@@ -14114,7 +14114,7 @@
           "type": "string"
         },
         "result": {
-          "description": "Result is where the profile's check stands: Starting while the attempt's Certification is set up, Running while it runs, and Passed, TestFailed or SetupFailed once it ended. It is the attempt's result, as an attempt runs the check of one profile.\n\nPossible enum values:\n - `\"JoinFailed\"` is when the validation NodeClaim failed or the node did not join before the join deadline.\n - `\"Joining\"` is while the validation NodeClaim exists and its node has not joined the validation cluster.\n - `\"Passed\"` is once the Certification passed.\n - `\"Running\"` is while the Certification runs on the node.\n - `\"SetupFailed\"` is when the Certification did not test the node: its ConfigMap is missing or not understood, the Certification kind is not served in the validation cluster, the setup deadline passed, or the Certification failed without recording the node, succeeded without testing it, was deleted, or did not finish within its timeouts and the setup timeout. It is also when more than one machine validation profile with an in-band check selects the machine, or when until the setup deadline none selected it, its labels were not known, the profile was gone or its check was one this version cannot run.\n - `\"Starting\"` is once the node joined and before the Certification runs.\n - `\"TestFailed\"` is when the Certification failed and recorded the node in the failed nodes of a category. The message lists the reasons recorded for the node.",
+          "description": "Result is where the profile's check stands: Starting while the attempt's Certification is set up, Running while it runs, and Passed, TestFailed or SetupFailed once it ended. A profile that runs alone in the Certification has its verdict. One of several is Passed when every category of the profile passed, TestFailed when one of them recorded the node as failed, and SetupFailed when none failed the node and one did not test it.\n\nPossible enum values:\n - `\"JoinFailed\"` is when the validation NodeClaim failed or the node did not join before the join deadline.\n - `\"Joining\"` is while the validation NodeClaim exists and its node has not joined the validation cluster.\n - `\"Passed\"` is once the Certification passed.\n - `\"Running\"` is while the Certification runs on the node.\n - `\"SetupFailed\"` is when the Certification did not test the node: its ConfigMap is missing or not understood, the Certification kind is not served in the validation cluster, the setup deadline passed, or the Certification failed without recording the node, succeeded without testing it, was deleted, or did not finish within its timeouts and the setup timeout. It is also when until the setup deadline no machine validation profile with an in-band check selected the machine or its labels were not known. For a profile, it is also when until the setup deadline the profile was gone, its check was one this version cannot run or its ConfigMap was missing, when its ConfigMap is not understood, and when its template cannot run in one Certification with another profile's.\n - `\"Starting\"` is once the node joined and before the Certification runs.\n - `\"TestFailed\"` is when the Certification failed and recorded the node in the failed nodes of a category. The message lists the reasons recorded for the node.",
           "enum": [
             "JoinFailed",
             "Joining",
@@ -14154,7 +14154,7 @@
         },
         "certification": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineValidationCertification",
-          "description": "Certification is the NVIDIA Cluster Readiness Engine Certification the attempt runs on the node, set once it is created. It runs the in-band check of the profile in Profiles, and its verdict is that profile's result and the attempt's."
+          "description": "Certification is the NVIDIA Cluster Readiness Engine Certification the attempt runs on the node, set once it is created. It runs the in-band checks of the profiles in Profiles that could be set up, one after the other. The attempt's result is the worst of its verdict and of every profile's result."
         },
         "clusterUID": {
           "description": "ClusterUID is the UID of the validation tenant cluster the attempt ran in.",
@@ -14177,7 +14177,7 @@
           "type": "string"
         },
         "namespace": {
-          "description": "Namespace is the namespace of the validation cluster the attempt's Certification runs in: the one the validation tier named when the attempt's profile was chosen. It does not change while the attempt lasts. Unset until then.",
+          "description": "Namespace is the namespace of the validation cluster the attempt's Certification runs in: the one the validation tier named when the attempt's profiles were fixed. It does not change while the attempt lasts. Unset until then.",
           "type": "string"
         },
         "nodeName": {
@@ -14185,7 +14185,7 @@
           "type": "string"
         },
         "profiles": {
-          "description": "Profiles holds the result of the machine validation profile whose in-band check the attempt runs. An attempt runs the check of one profile: the one that selected the machine when the attempt reached its setup. A later change to the profiles that select the machine neither changes it nor starts a new attempt.",
+          "description": "Profiles holds one result per machine validation profile whose in-band check the attempt runs, by profile name. They are the profiles that selected the machine when the attempt reached its setup. A later change to the profiles that select the machine neither changes them nor starts a new attempt. The attempt passes only if every one passed.",
           "items": {
             "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineInBandValidationProfileResult"
           },
@@ -14200,7 +14200,7 @@
           "description": "Rejoin tracks putting a machine that passed back into the validation cluster after it was released. A rejoin runs no Certification."
         },
         "result": {
-          "description": "Result is where the attempt stands. Only Passed lets the machine be assigned to a tenant or used for an instance on a provider with a validation tier.\n\nPossible enum values:\n - `\"JoinFailed\"` is when the validation NodeClaim failed or the node did not join before the join deadline.\n - `\"Joining\"` is while the validation NodeClaim exists and its node has not joined the validation cluster.\n - `\"Passed\"` is once the Certification passed.\n - `\"Running\"` is while the Certification runs on the node.\n - `\"SetupFailed\"` is when the Certification did not test the node: its ConfigMap is missing or not understood, the Certification kind is not served in the validation cluster, the setup deadline passed, or the Certification failed without recording the node, succeeded without testing it, was deleted, or did not finish within its timeouts and the setup timeout. It is also when more than one machine validation profile with an in-band check selects the machine, or when until the setup deadline none selected it, its labels were not known, the profile was gone or its check was one this version cannot run.\n - `\"Starting\"` is once the node joined and before the Certification runs.\n - `\"TestFailed\"` is when the Certification failed and recorded the node in the failed nodes of a category. The message lists the reasons recorded for the node.",
+          "description": "Result is where the attempt stands. Only Passed lets the machine be assigned to a tenant or used for an instance on a provider with a validation tier.\n\nPossible enum values:\n - `\"JoinFailed\"` is when the validation NodeClaim failed or the node did not join before the join deadline.\n - `\"Joining\"` is while the validation NodeClaim exists and its node has not joined the validation cluster.\n - `\"Passed\"` is once the Certification passed.\n - `\"Running\"` is while the Certification runs on the node.\n - `\"SetupFailed\"` is when the Certification did not test the node: its ConfigMap is missing or not understood, the Certification kind is not served in the validation cluster, the setup deadline passed, or the Certification failed without recording the node, succeeded without testing it, was deleted, or did not finish within its timeouts and the setup timeout. It is also when until the setup deadline no machine validation profile with an in-band check selected the machine or its labels were not known. For a profile, it is also when until the setup deadline the profile was gone, its check was one this version cannot run or its ConfigMap was missing, when its ConfigMap is not understood, and when its template cannot run in one Certification with another profile's.\n - `\"Starting\"` is once the node joined and before the Certification runs.\n - `\"TestFailed\"` is when the Certification failed and recorded the node in the failed nodes of a category. The message lists the reasons recorded for the node.",
           "enum": [
             "JoinFailed",
             "Joining",
@@ -14671,7 +14671,7 @@
       "properties": {
         "inBand": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineInBandValidationStatus",
-          "description": "InBand is the machine's last in-band attempt, which runs on it the in-band check of the machine validation profile that selects it, in the validation cluster of its NodeProvider's validation tier. It gates assigning the machine to a tenant and using it for an instance."
+          "description": "InBand is the machine's last in-band attempt, which runs on it the in-band checks of the machine validation profiles that select it, in the validation cluster of its NodeProvider's validation tier. It gates assigning the machine to a tenant and using it for an instance."
         },
         "outOfBand": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineOutOfBandValidationStatus",
