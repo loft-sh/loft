@@ -6199,6 +6199,10 @@
           },
           "description": "Properties is the configuration for the OS image",
           "type": "object"
+        },
+        "source": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.OSImageSource",
+          "description": "Source is where every provider fetches the image from. It wins over the image source properties and is mutually exclusive with ConnectorRef. Immutable once set."
         }
       },
       "type": "object"
@@ -16048,6 +16052,37 @@
       },
       "type": "object"
     },
+    "com.github.loft-sh.api.v5.pkg.apis.storage.v1.OSImageHashes": {
+      "description": "OSImageHashes holds hashes of an image keyed by algorithm, as lowercase hex.",
+      "properties": {
+        "sha256": {
+          "description": "SHA256 is the sha256 as 64 lowercase hex characters.",
+          "type": "string"
+        },
+        "sha512": {
+          "description": "SHA512 is the sha512 as 128 lowercase hex characters.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.storage.v1.OSImageSource": {
+      "description": "OSImageSource is a provider-agnostic location of an image and the digest that verifies it.",
+      "properties": {
+        "digest": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.OSImageHashes",
+          "description": "Digest verifies the image with exactly one hash: the hash of the file for http(s), the manifest digest for docker. Not allowed for kubevirt+datasource."
+        },
+        "url": {
+          "description": "URL is the location of the image: http(s)://, docker://<repository> without tag or digest, or kubevirt+datasource://<namespace>/<name> of a CDI DataSource.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "type": "object"
+    },
     "com.github.loft-sh.api.v5.pkg.apis.storage.v1.OSImageSpec": {
       "properties": {
         "access": {
@@ -16083,6 +16118,10 @@
           },
           "description": "Properties is the configuration for the OS image",
           "type": "object"
+        },
+        "source": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.OSImageSource",
+          "description": "Source is where every provider fetches the image from. It wins over the image source properties and is mutually exclusive with ConnectorRef. Immutable once set."
         }
       },
       "type": "object"
@@ -16119,8 +16158,12 @@
       "description": "OSImageStoreStatus is the verified object behind a Ready image.",
       "properties": {
         "checksum": {
-          "description": "Checksum is the sha256 the client declared at finalize. It is recorded for consumers such as Ironic rather than verified, since S3 has no whole-file hash for a multipart object.",
+          "description": "Checksum is the sha256 of images uploaded on 5.0. Deprecated: use Checksums.SHA256.",
           "type": "string"
+        },
+        "checksums": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.OSImageHashes",
+          "description": "Checksums holds the hashes the client declared at finalize. They are recorded for consumers such as Ironic rather than verified, since S3 has no whole-file hash for a multipart object."
         },
         "location": {
           "description": "Location is the object key in the bucket.",
