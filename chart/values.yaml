@@ -5,14 +5,28 @@ admin:
   # Create the admin user during the initial deployment and recreate it during platform startup
   # if it is later missing. This also applies when env.DISABLE_DEFAULTS="true".
   # To manually remove the admin user permanently, set create=false before deleting the User.
+  # Without a password setting, the platform creates the admin with a reset link instead; the
+  # install notes show how to open it.
   create: true            # When set to false through a CLI override, the CLI must also include --no-login argument
   username: admin
+  # Deprecated: use admin.passwordSecretRef with format sha256 or bcrypt instead.
   # The admin login password. Changing this value updates the password after the platform
-  # restarts. Removing a custom override restores the chart default, "my-password", and
-  # updates the admin login password to that value after restart. A password changed through the
-  # UI or CLI remains intact while this value is unchanged.
-  password: "my-password"
+  # restarts. A password changed through the UI or CLI remains intact while this value is unchanged.
+  password: ""
   # Source the admin password from an existing Secret. This takes precedence over admin.password.
+  # format says what the Secret key holds:
+  #   plaintext (default, deprecated): the password itself, passed to the pod as LOFT_ADMIN_PASSWORD.
+  #   sha256: the lowercase hex SHA-256 hash of the password.
+  #   bcrypt: a bcrypt hash ($2a$, $2b$ or $2y$) with a cost of at most 12.
+  # For example:
+  #   printf '%s' "$PASSWORD" | sha256sum | cut -d' ' -f1
+  #   htpasswd -nbBC 12 "" "$PASSWORD" | cut -d: -f2
+  #   kubectl create secret generic platform-admin -n <namespace> --from-literal=password='<hash>'
+  # Use a dedicated Secret. The platform pod waits until the Secret and key exist.
+  # To move from plaintext to a hash, store the hash under a new key or in a new Secret and
+  # change key or name together with format in one helm upgrade. Overwriting the plaintext value
+  # first lets a platform restart before the upgrade read the hash as the password. After the
+  # upgrade, delete the old plaintext key or Secret.
   # A Helm upgrade that changes these settings rolls out the platform automatically. Changing only
   # the password data in the referenced Secret does not trigger a rollout, so restart the platform
   # deployment manually afterward. A password changed through the UI or CLI remains intact while
@@ -20,6 +34,7 @@ admin:
   passwordSecretRef:
     name: ""
     key: password
+    format: plaintext
 
 # Loft service options
 service:
