@@ -3585,7 +3585,7 @@
           "type": "string"
         },
         "tenantPrefix": {
-          "description": "TenantPrefix is prepended to platform tenant names on the VAST side, so several platforms can share one cluster. Data key \"tenantPrefix\".",
+          "description": "TenantPrefix is prepended to platform tenant names on the VAST side, so several platforms can share one cluster. It cannot be changed in place while any storage account uses the connector; deleting and recreating the connector is not covered by that check. Data key \"tenantPrefix\".",
           "type": "string"
         },
         "username": {
@@ -3697,7 +3697,7 @@
           "type": "string"
         },
         "tenantPrefix": {
-          "description": "TenantPrefix is prepended to platform tenant names on the WEKA side, so several platforms can share one cluster. Data key \"tenantPrefix\".",
+          "description": "TenantPrefix is prepended to platform tenant names on the WEKA side, so several platforms can share one cluster. It cannot be changed in place while any storage account uses the connector; deleting and recreating the connector is not covered by that check. Data key \"tenantPrefix\".",
           "type": "string"
         },
         "username": {
@@ -9642,6 +9642,10 @@
         },
         "connectorRef": {
           "description": "ConnectorRef names the storage Connector (loft.sh/connector-type: storage) the tier is provisioned on. Immutable.",
+          "type": "string"
+        },
+        "description": {
+          "description": "Description is a short summary of the tier, shown next to the display name in the admin profile picker and list. Keep the storage vendor out of it, as out of the profile name.",
           "type": "string"
         },
         "displayName": {
@@ -19279,7 +19283,7 @@
       "description": "WekaStorageMount configures the mounts of machines.",
       "properties": {
         "options": {
-          "description": "Options are passed to mount -o, for example net=udp for a host without DPDK. They only matter for the first mount on a host without a running client container.",
+          "description": "Options are filesystem-level options passed to mount -o, for example sync_on_close. Client-mode options such as net or num_cores belong to the machine and are set on its node type.",
           "items": {
             "type": "string"
           },
