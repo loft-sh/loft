@@ -9762,7 +9762,7 @@
           "type": "string"
         },
         "encrypted": {
-          "description": "Encrypted creates the volume encrypted at rest. On WEKA the client encrypts on the host and a KMS has to wrap the key; a storage the platform creates is refused without one. It wins over an encrypted key in the vendor section, and the two have to agree at creation. Set at creation only: a later change is reported by the Synced condition and never applied. An imported storage keeps the encryption the storage system reports, unchecked against the KMS, and the EncryptionMatched condition reports where that differs from this field.",
+          "description": "Encrypted creates the volume encrypted at rest. On WEKA the client encrypts on the host and a KMS has to wrap the key; a storage the platform creates is refused without one. On VAST encryption is the cluster's, for every view, and a storage the platform creates is refused unless the cluster encrypts with an external key manager. It wins over an encrypted key in the vendor section, and the two have to agree at creation. Set at creation only, and a later change is never applied: on WEKA the Synced condition reports it; on VAST Synced does not, and the EncryptionMatched condition reports only whether the storage system's encryption differs from this field. An imported storage keeps the encryption the storage system reports, unchecked against the KMS, and the EncryptionMatched condition reports where that differs from this field.",
           "type": "boolean"
         },
         "import": {
