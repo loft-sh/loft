@@ -3541,14 +3541,19 @@
       "type": "object"
     },
     "com.github.loft-sh.api.v5.pkg.apis.management.v1.ConnectorStorageSpec": {
-      "description": "ConnectorStorageSpec configures the storage system StorageProfiles provision storage volume on. A StorageProfile names the connector through spec.connectorRef and the storage volume controller logs in with these credentials to create vendor tenants, identities and volumes.\n\nOne field is a credential under the Connector type's view rule: weka.password is served to a caller who could update this connector and empty for every other caller, and on update an empty value keeps the stored one, so a redacted read written back never clears the password.",
+      "description": "ConnectorStorageSpec configures the storage system StorageProfiles provision storage volume on. A StorageProfile names the connector through spec.connectorRef and the storage volume controller logs in with these credentials to create vendor tenants, identities and volumes.\n\nOne field per block is a credential under the Connector type's view rule: weka.password and vast.password are served to a caller who could update this connector and empty for every other caller, and on update an empty value keeps the stored one, so a redacted read written back never clears the password.",
       "properties": {
         "provider": {
-          "description": "Provider selects the storage system and which block below applies. Required; only weka is supported. Data key \"provider\".\n\nPossible enum values:\n - `\"weka\"` is a WEKA cluster reached through its REST API v2 (Tenancy 2.0).",
+          "description": "Provider selects the storage system and which block below applies. Required; weka or vast. Data key \"provider\".\n\nPossible enum values:\n - `\"vast\"` is a VAST cluster reached through its VMS REST API.\n - `\"weka\"` is a WEKA cluster reached through its REST API v2 (Tenancy 2.0).",
           "enum": [
+            "vast",
             "weka"
           ],
           "type": "string"
+        },
+        "vast": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.ConnectorStorageVastSpec",
+          "description": "Vast carries the settings of a VAST cluster. Required when provider is vast."
         },
         "weka": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.ConnectorStorageWekaSpec",
@@ -3557,6 +3562,56 @@
       },
       "required": [
         "provider"
+      ],
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.ConnectorStorageVastSpec": {
+      "description": "ConnectorStorageVastSpec is the vast block of a storage connector. Every field maps to one Data key of the backing Secret (given in each field comment); the keys shared with the weka block hold the same thing.",
+      "properties": {
+        "caData": {
+          "description": "CAData is the PEM bundle that verifies the management endpoint. Data key \"caData\".",
+          "type": "string"
+        },
+        "endpoint": {
+          "description": "Endpoint is the VMS management URL, https://host. Data key \"endpoints\". Required.",
+          "type": "string"
+        },
+        "insecureSkipTLSVerify": {
+          "description": "InsecureSkipTLSVerify accepts a management certificate the platform cannot verify, as a lab with a self-signed certificate needs. Data key \"insecureSkipTLSVerify\", always stamped as \"true\" or \"false\".",
+          "type": "boolean"
+        },
+        "password": {
+          "description": "Password is its password. Data key \"password\". Required on create. A credential (see the type comment): an empty value on update keeps the stored one.",
+          "type": "string"
+        },
+        "tenantPrefix": {
+          "description": "TenantPrefix is prepended to platform tenant names on the VAST side, so several platforms can share one cluster. Data key \"tenantPrefix\".",
+          "type": "string"
+        },
+        "username": {
+          "description": "Username is the super admin manager the platform logs in with. Data key \"username\". Required.",
+          "type": "string"
+        },
+        "vipRange": {
+          "description": "VIPRange is the IPv4 range the platform allocates tenant-bound VIP pools from, written as first-last, for example 11.0.0.200-11.0.0.239. Several platforms sharing one cluster need disjoint ranges. Data key \"vipRange\". Required.",
+          "type": "string"
+        },
+        "vipSubnetCIDR": {
+          "description": "VIPSubnetCIDR is the prefix length of the subnet the VIPs live in, for example 24. Data key \"vipSubnetCIDR\". Required.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "vipsPerTenant": {
+          "description": "VIPsPerTenant is how many addresses each tenant's pool gets; at least the number of CNodes spreads a tenant's clients over all of them. Defaults to 2. Data key \"vipsPerTenant\".",
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "endpoint",
+        "username",
+        "vipRange",
+        "vipSubnetCIDR"
       ],
       "type": "object"
     },
@@ -9448,8 +9503,12 @@
           "description": "Owner holds the owner of this object"
         },
         "profile": {
-          "description": "Profile names the StorageProfile whose tenant-level documents seed Weka at creation when Weka is empty. Informational afterwards.",
+          "description": "Profile names the StorageProfile whose tenant-level documents seed Weka or Vast at creation when both are empty. Informational afterwards.",
           "type": "string"
+        },
+        "vast": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.VastTenantSection",
+          "description": "Vast is this tenant's copy of the tenant-level VAST documents, filled from the profile when the StorageAccount is created and editable per customer from then on."
         },
         "weka": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.WekaTenantSection",
@@ -9594,11 +9653,15 @@
           "description": "Owner holds the owner of this object"
         },
         "protocols": {
-          "description": "Protocols is how tenants reach the tier's data: posix (the vendor's native file client), nfs, smb, s3 or block, one or several for the same data. WEKA serves posix today.",
+          "description": "Protocols is how tenants reach the tier's data: posix (the vendor's native file client), nfs, smb, s3 or block, one or several for the same data. WEKA serves posix today, VAST nfs.",
           "items": {
             "type": "string"
           },
           "type": "array"
+        },
+        "vast": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.VastStorageSection",
+          "description": "Vast is the VAST object model for this tier. Set when the connector's provider is vast."
         },
         "weka": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.WekaStorageSection",
@@ -9717,6 +9780,10 @@
         "size": {
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.api.resource.Quantity",
           "description": "Size is the capacity of the volume. Growing it grows the vendor quota first and the volume after; shrinking is passed to the vendor, which refuses it when used data does not fit."
+        },
+        "vast": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.VastVolumeSection",
+          "description": "Vast is this storage's copy of the profile's volume-level VAST documents, filled and edited like Weka."
         },
         "weka": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.WekaVolumeSection",
@@ -18151,7 +18218,7 @@
           "type": "boolean"
         },
         "name": {
-          "description": "Name is the vendor-side volume name, a filesystem on WEKA.",
+          "description": "Name is the vendor-side volume name, a filesystem on WEKA and the view path on VAST.",
           "type": "string"
         },
         "tenant": {
@@ -18850,6 +18917,101 @@
       "required": [
         "enabled"
       ],
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.storage.v1.VastStorageMount": {
+      "description": "VastStorageMount configures the NFS mounts of machines.",
+      "properties": {
+        "options": {
+          "description": "Options replace the default NFS mount options vers=3,proto=tcp, for example vers=4.1 or proto=rdma,port=20049.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.storage.v1.VastStorageSection": {
+      "description": "VastStorageSection is VAST's object model as YAML, as a profile carries it. Each document is sent as the JSON body of the matching VMS create call after the platform fills the keys it owns (names, tenant_id, policy_id, the path, the quota size and credentials); unknown keys pass through untouched. Capacity keys may use the template \"{{ .storage.size }}\" and may be written as Kubernetes quantities. At creation the tenant-level documents are copied into the tenant's StorageAccount and the volume-level ones into the StorageVolume.",
+      "properties": {
+        "csiManager": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
+          "description": "CSIManager is the body of POST /managers/ for the identity tenant clusters use, minus username, password, roles and tenant_id. user_type defaults to TENANT_ADMIN, without which VAST refuses a manager in a tenant."
+        },
+        "csiRole": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
+          "description": "CSIRole is the body of POST /roles/ for the tenant-scoped role the platform and the CSI managers hold, minus name and tenant_id. permissions_list defaults to view_logical, create_logical, edit_logical and delete_logical."
+        },
+        "mount": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.VastStorageMount",
+          "description": "Mount configures the NFS mounts machines perform at boot. Platform side, not sent to VAST."
+        },
+        "quota": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
+          "description": "Quota is the body of POST /quotas/ minus name, path and tenant_id. hard_limit defaults to the storage size."
+        },
+        "tenant": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
+          "description": "Tenant is the body of POST /tenants/ minus name."
+        },
+        "view": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
+          "description": "View is the body of POST /views/ minus name, path, policy_id and tenant_id. The path is /<tenant>/<storage>; protocols defaults to NFS and create_dir to true."
+        },
+        "viewPolicy": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
+          "description": "ViewPolicy is the body of POST /viewpolicies/ minus name and tenant_id. flavor defaults to NFS. Listing hosts in nfs_no_squash without setting nfs_root_squash clears nfs_root_squash, whose default of all hosts would otherwise win."
+        },
+        "vipPool": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
+          "description": "VIPPool is the body of POST /vippools/ for the tenant's pool minus name, tenant_id, ip_ranges and subnet_cidr, which the platform allocates from the connector's VIP range. The role defaults to PROTOCOLS."
+        }
+      },
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.storage.v1.VastTenantSection": {
+      "description": "VastTenantSection holds the documents that describe the vendor tenant, its VIP pool and its identities, one set per platform tenant on a VAST cluster.",
+      "properties": {
+        "csiManager": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
+          "description": "CSIManager is the body of POST /managers/ for the identity tenant clusters use, minus username, password, roles and tenant_id. user_type defaults to TENANT_ADMIN, without which VAST refuses a manager in a tenant."
+        },
+        "csiRole": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
+          "description": "CSIRole is the body of POST /roles/ for the tenant-scoped role the platform and the CSI managers hold, minus name and tenant_id. permissions_list defaults to view_logical, create_logical, edit_logical and delete_logical."
+        },
+        "tenant": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
+          "description": "Tenant is the body of POST /tenants/ minus name."
+        },
+        "vipPool": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
+          "description": "VIPPool is the body of POST /vippools/ for the tenant's pool minus name, tenant_id, ip_ranges and subnet_cidr, which the platform allocates from the connector's VIP range. The role defaults to PROTOCOLS."
+        }
+      },
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.storage.v1.VastVolumeSection": {
+      "description": "VastVolumeSection holds the documents that describe one volume, a view with its policy and quota on VAST.",
+      "properties": {
+        "mount": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.VastStorageMount",
+          "description": "Mount configures the NFS mounts machines perform at boot. Platform side, not sent to VAST."
+        },
+        "quota": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
+          "description": "Quota is the body of POST /quotas/ minus name, path and tenant_id. hard_limit defaults to the storage size."
+        },
+        "view": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
+          "description": "View is the body of POST /views/ minus name, path, policy_id and tenant_id. The path is /<tenant>/<storage>; protocols defaults to NFS and create_dir to true."
+        },
+        "viewPolicy": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
+          "description": "ViewPolicy is the body of POST /viewpolicies/ minus name and tenant_id. flavor defaults to NFS. Listing hosts in nfs_no_squash without setting nfs_root_squash clears nfs_root_squash, whose default of all hosts would otherwise win."
+        }
+      },
       "type": "object"
     },
     "com.github.loft-sh.api.v5.pkg.apis.storage.v1.VaultAuthSpec": {
