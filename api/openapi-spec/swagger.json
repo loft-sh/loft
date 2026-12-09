@@ -3556,12 +3556,74 @@
       ],
       "type": "object"
     },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.ConnectorStorageWekaClientSpec": {
+      "description": "ConnectorStorageWekaClientSpec is the operator's say over the WEKA client of one storage system. It lives on the connector because a tenant cluster runs one client per storage system, and the client release follows the storage system's release. A change recreates the client on every tenant cluster that attaches storage from the connector.",
+      "properties": {
+        "cores": {
+          "description": "Cores is the number of client cores per node, 1 by default. Data key \"clientCores\".",
+          "format": "int32",
+          "type": "integer"
+        },
+        "cpuPolicy": {
+          "description": "CPUPolicy is the operator's cpuPolicy for the client: auto, shared, dedicated, dedicated_ht or manual. Empty leaves the operator's default. Data key \"clientCpuPolicy\".",
+          "type": "string"
+        },
+        "dataInterface": {
+          "description": "DataInterface is the network device of the data NIC the client takes over for DPDK, such as ens5. Data key \"clientDataInterface\".",
+          "type": "string"
+        },
+        "dataSubnet": {
+          "description": "DataSubnet selects the data NIC by the subnet it holds an address in, CIDR notation, instead of DataInterface. Data key \"clientDataSubnet\".",
+          "type": "string"
+        },
+        "driversBuildId": {
+          "description": "DriversBuildID is the kernel build id the drivers are published under for the nodes' OS, such as ubuntu26.04 or rocky9. Empty lets the drivers loader decide, which only works where it detects one. Data key \"clientDriversBuildId\".",
+          "type": "string"
+        },
+        "driversDistService": {
+          "description": "DriversDistService is where the client downloads its kernel drivers, https://drivers.weka.io by default. Data key \"clientDriversDistService\".",
+          "type": "string"
+        },
+        "image": {
+          "description": "Image is the client image as a full reference, quay.io/weka.io/weka-in-container:<version>. It must match the storage system's WEKA version. Data key \"clientImage\".",
+          "type": "string"
+        },
+        "nodeSelector": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "NodeSelector picks the nodes that run the client, weka.io/supports-clients=true by default. Data key \"clientNodeSelector\", stored as key=value pairs, comma separated.",
+          "type": "object"
+        },
+        "operatorChartRepo": {
+          "description": "OperatorChartRepo replaces the WEKA operator chart repository, oci://quay.io/weka.io/helm, for a mirror. Data key \"clientOperatorChartRepo\".",
+          "type": "string"
+        },
+        "operatorChartVersion": {
+          "description": "OperatorChartVersion replaces the WEKA operator chart version the platform pins. Data key \"clientOperatorChartVersion\".",
+          "type": "string"
+        },
+        "overrides": {
+          "description": "Overrides is YAML merged into the WekaClient spec the platform renders, for settings the connector does not model, such as network.gateway, network.netmask or network.managementIpsSelectors on hosts that need them. The platform owns wekaSecretRef, imagePullSecret and csiConfig.csiGroup and overwrites those keys. Data key \"clientOverrides\".",
+          "type": "string"
+        },
+        "udpMode": {
+          "description": "UDPMode runs the client over UDP on the node's primary NIC. It is the fallback without a data NIC, and the mode used when neither DataInterface nor DataSubnet is set. Data key \"clientUdpMode\".",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
     "com.github.loft-sh.api.v5.pkg.apis.management.v1.ConnectorStorageWekaSpec": {
       "description": "ConnectorStorageWekaSpec is the weka block of a storage connector. Every field maps to one Data key of the backing Secret (given in each field comment).",
       "properties": {
         "caData": {
           "description": "CAData is the PEM bundle that verifies the management endpoints. Data key \"caData\".",
           "type": "string"
+        },
+        "client": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.ConnectorStorageWekaClientSpec",
+          "description": "Client configures the WEKA client the platform runs, through the WEKA operator, on the storage nodes of the tenant clusters that attach storage from this connector. Every field is optional and falls back to the platform's pinned default."
         },
         "endpoints": {
           "description": "Endpoints are the management URLs of the cluster's backends, https://host:14000, comma separated; two or more give the platform a failover. Data key \"endpoints\". Required.",
@@ -9632,6 +9694,10 @@
           "description": "DisplayName is the name that should be displayed in the UI",
           "type": "string"
         },
+        "encrypted": {
+          "description": "Encrypted creates the volume encrypted at rest. On WEKA the client encrypts on the host and a KMS has to wrap the key; a storage the platform creates is refused without one. It wins over an encrypted key in the vendor section, and the two have to agree at creation. Set at creation only: a later change is reported by the Synced condition and never applied. An imported storage keeps the encryption the storage system reports, unchecked against the KMS, and the EncryptionMatched condition reports where that differs from this field.",
+          "type": "boolean"
+        },
         "import": {
           "description": "Import adopts a volume that exists already instead of creating it, and creates the tenant's StorageAccount in import mode when it does not exist yet. The platform never deletes what it did not create.",
           "type": "boolean"
@@ -9684,6 +9750,10 @@
           "description": "CredentialsSecret names the Secret in the platform namespace that holds the vendor tenant's administrative, CSI and mount identities. It belongs to the StorageAccount and is shared by the StorageVolumes of one tenant on one storage system.",
           "type": "string"
         },
+        "encrypted": {
+          "description": "Encrypted is whether the vendor reports the volume as encrypted at rest.",
+          "type": "boolean"
+        },
         "message": {
           "description": "Message is a human readable message for the phase.",
           "type": "string"
@@ -9703,6 +9773,18 @@
         "storageAccount": {
           "description": "StorageAccount names the StorageAccount that owns the vendor tenant and identities the storage lives in.",
           "type": "string"
+        },
+        "usedBy": {
+          "description": "UsedBy lists the clusters the storage is delivered to, written by the platform from what each cluster's storage stack delivers. A tenant reads only the clusters it can see, and at most the first 100 of them.",
+          "items": {
+            "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.StorageVolumeUser"
+          },
+          "type": "array"
+        },
+        "usedByCount": {
+          "description": "UsedByCount is how many consumers usedBy holds before it is cut to 100 entries.",
+          "format": "int32",
+          "type": "integer"
         },
         "volume": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.StorageVolumeVendor",
@@ -17951,15 +18033,15 @@
       "description": "StorageAccountIdentities are the usernames of the identities the platform minted.",
       "properties": {
         "admin": {
-          "description": "Admin is the vendor tenant's administrative identity, which the platform operates with.",
+          "description": "Admin is the vendor tenant's administrative identity, which the platform operates with. It never reaches a tenant cluster.",
           "type": "string"
         },
         "csi": {
-          "description": "CSI is the identity tenant clusters mount with.",
+          "description": "CSI is the tenant's CSI identity, which tenant cluster node plugins log in with: the CSI driver refuses a mount-only one.",
           "type": "string"
         },
         "mount": {
-          "description": "Mount is the identity machines mount with.",
+          "description": "Mount is the mount-only identity machines mount with.",
           "type": "string"
         }
       },
@@ -18021,6 +18103,40 @@
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.api.resource.Quantity"
         }
       },
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.storage.v1.StorageVolumeUser": {
+      "description": "StorageVolumeUser is one consumer a storage volume is delivered to.",
+      "properties": {
+        "default": {
+          "description": "Default is true when that class is the cluster's default StorageClass.",
+          "type": "boolean"
+        },
+        "kind": {
+          "description": "Kind is the consumer's kind, VirtualClusterInstance for a cluster.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name is the consumer's name.",
+          "type": "string"
+        },
+        "namespace": {
+          "description": "Namespace is the consumer's namespace, its project's namespace.",
+          "type": "string"
+        },
+        "project": {
+          "description": "Project is the project the consumer belongs to, filled in when the volume is served.",
+          "type": "string"
+        },
+        "storageClass": {
+          "description": "StorageClass is the class claims in the cluster name to use the storage.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "name"
+      ],
       "type": "object"
     },
     "com.github.loft-sh.api.v5.pkg.apis.storage.v1.StorageVolumeVendor": {
@@ -19011,7 +19127,7 @@
       "properties": {
         "csiUser": {
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
-          "description": "CSIUser is the body of POST /users for the identity tenant clusters mount with, minus username and password. The role defaults to CSI."
+          "description": "CSIUser is the body of POST /users for the identity tenant cluster node plugins log in with, minus username and password. The role defaults to CSI, the least csi-wekafs accepts."
         },
         "filesystem": {
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
@@ -19023,7 +19139,7 @@
         },
         "mountUser": {
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
-          "description": "MountUser is the body of POST /users for the identity machines mount with, minus username and password. The role defaults to Regular, which a mount token needs."
+          "description": "MountUser is the body of POST /users for the mount-only identity machines mount with, minus username and password. The role defaults to Regular, which a mount token needs."
         },
         "tenant": {
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
@@ -19037,11 +19153,11 @@
       "properties": {
         "csiUser": {
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
-          "description": "CSIUser is the body of POST /users for the identity tenant clusters mount with, minus username and password. The role defaults to CSI."
+          "description": "CSIUser is the body of POST /users for the identity tenant cluster node plugins log in with, minus username and password. The role defaults to CSI, the least csi-wekafs accepts."
         },
         "mountUser": {
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
-          "description": "MountUser is the body of POST /users for the identity machines mount with, minus username and password. The role defaults to Regular, which a mount token needs."
+          "description": "MountUser is the body of POST /users for the mount-only identity machines mount with, minus username and password. The role defaults to Regular, which a mount token needs."
         },
         "tenant": {
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
