@@ -15808,6 +15808,10 @@
     "com.github.loft-sh.api.v5.pkg.apis.storage.v1.NodeProviderNICo": {
       "description": "NodeProviderNICo configures a node provider backed by the NVIDIA Infra Controller (NICo) REST API. Platform workloads use the provider org. Tenant workloads use an org named after their Tenant; the platform owns the tenant-org namespace of this NICo instance.",
       "properties": {
+        "clusterRef": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.NodeProviderClusterRef",
+          "description": "ClusterRef holds the NICoExpectedMachine objects."
+        },
         "endpoint": {
           "description": "Deprecated: use endpoints.api.url. Read only while endpoints is unset.",
           "type": "string"
