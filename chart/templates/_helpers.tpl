@@ -137,6 +137,39 @@ Directory the tls secret is mounted at, read by the gateway through PROXY_TLS_DI
 {{- end -}}
 
 {{/*
+True when admin.passwordSecretRef.name is set (safe when .Values.admin.passwordSecretRef is nil).
+Output is truthy when enabled, empty otherwise; use in {{ if include "loft.adminPasswordSecretRefEnabled" . }}.
+*/}}
+{{- define "loft.adminPasswordSecretRefEnabled" -}}
+{{- if and .Values.admin .Values.admin.passwordSecretRef .Values.admin.passwordSecretRef.name }}{{ true }}{{ end -}}
+{{- end -}}
+
+{{/*
+The format of the value admin.passwordSecretRef points at: plaintext or sha256.
+Defaults to plaintext, also on a --reuse-values upgrade from a chart without the field.
+*/}}
+{{- define "loft.adminPasswordSecretRefFormat" -}}
+{{- if and .Values.admin .Values.admin.passwordSecretRef -}}
+{{- default "plaintext" .Values.admin.passwordSecretRef.format -}}
+{{- else -}}
+plaintext
+{{- end -}}
+{{- end -}}
+
+{{/*
+The admin password source the chart passes to the platform: hash for a hashed
+admin.passwordSecretRef, plaintext for a plaintext admin.passwordSecretRef or admin.password,
+none otherwise. The Secret takes precedence over admin.password.
+*/}}
+{{- define "loft.adminPasswordSource" -}}
+{{- if include "loft.adminPasswordSecretRefEnabled" . -}}
+{{- if eq (include "loft.adminPasswordSecretRefFormat" .) "plaintext" -}}plaintext{{- else -}}hash{{- end -}}
+{{- else if .Values.admin.password -}}plaintext
+{{- else -}}none
+{{- end -}}
+{{- end -}}
+
+{{/*
 True when env.LOFT_EMBEDDED_K8S is set to "true" (safe when .Values.env is nil).
 Output is truthy when enabled, empty otherwise; use in {{ if include "loft.envEmbeddedK8sEnabled" . }}.
 */}}

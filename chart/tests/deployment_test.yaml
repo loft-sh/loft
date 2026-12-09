@@ -417,6 +417,59 @@ tests:
             name: "ADMIN_SKIP_CREATE"
             value: "true"
 
+  - it: admin.create=false injects no password source even when one is configured
+    set:
+      admin:
+        create: false
+        passwordSecretRef:
+          name: platform-admin
+          format: sha256
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ADMIN_PASSWORD_HASH
+          any: true
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ADMIN_PASSWORD_HASH_FORMAT
+          any: true
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: LOFT_ADMIN_PASSWORD
+          any: true
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ADMIN_PASSWORD_ENV
+          any: true
+
+  - it: admin.create=false injects no plaintext password source even when one is configured
+    set:
+      admin:
+        create: false
+        password: "plaintext"
+        passwordSecretRef:
+          name: platform-admin
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: LOFT_ADMIN_PASSWORD
+          any: true
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ADMIN_PASSWORD_ENV
+          any: true
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ADMIN_PASSWORD_HASH
+          any: true
+
   - it: Default admin password hash
     set:
       admin:
@@ -1251,6 +1304,88 @@ tests:
           path: spec.template.spec.containers[0].env
           content:
             name: ADMIN_PASSWORD_HASH
+
+  - it: admin.passwordSecretRef with format sha256 reads the hash from a required Secret key and ignores admin.password
+    set:
+      admin:
+        password: "should-be-ignored"
+        passwordSecretRef:
+          name: platform-admin
+          key: hash
+          format: sha256
+    asserts:
+      - hasDocuments:
+          count: 1
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ADMIN_PASSWORD_HASH
+            valueFrom:
+              secretKeyRef:
+                name: platform-admin
+                key: hash
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ADMIN_PASSWORD_HASH_FORMAT
+            value: sha256
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ADMIN_PASSWORD_ENV
+          any: true
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: LOFT_ADMIN_PASSWORD
+          any: true
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ADMIN_PASSWORD_HASH
+            value: "62f38a467d168e2af8f312abd989c7c8655ad1e6f33a5583799cc9f7640c3747" # sha256("should-be-ignored")
+
+  - it: a reused release without admin.passwordSecretRef.format keeps the plaintext path
+    set:
+      admin:
+        passwordSecretRef:
+          name: my-admin-secret
+          format: null
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ADMIN_PASSWORD_ENV
+            value: "$LOFT_ADMIN_PASSWORD"
+
+  - it: admin.passwordSecretRef rejects an unknown format
+    set:
+      admin:
+        passwordSecretRef:
+          name: platform-admin
+          format: bcrypt
+    asserts:
+      - failedTemplate:
+          errorMessage: "admin.passwordSecretRef.format must be plaintext or sha256, got \"bcrypt\""
+
+  - it: admin.create=false does not require a Secret name for a hash format
+    set:
+      admin:
+        create: false
+        passwordSecretRef:
+          format: sha256
+    asserts:
+      - hasDocuments:
+          count: 1
+
+  - it: admin.passwordSecretRef with a hash format requires a Secret name
+    set:
+      admin:
+        passwordSecretRef:
+          format: sha256
+    asserts:
+      - failedTemplate:
+          errorMessage: "admin.passwordSecretRef.format=sha256 requires admin.passwordSecretRef.name"
 
   - it: does not enable file logging by default
     asserts:

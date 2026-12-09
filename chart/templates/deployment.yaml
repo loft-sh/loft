@@ -45,6 +45,14 @@
 {{- if hasKey .Values.envValueFrom "LOFT_LOG_FILE" -}}
   {{- fail "envValueFrom must not set LOFT_LOG_FILE; the log file path is fixed and controlled by logging.file.enabled" -}}
 {{- end -}}
+{{- $adminPasswordFormat := include "loft.adminPasswordSecretRefFormat" . -}}
+{{- $adminPasswordSource := include "loft.adminPasswordSource" . -}}
+{{- if not (has $adminPasswordFormat (list "plaintext" "sha256")) -}}
+  {{- fail (printf "admin.passwordSecretRef.format must be plaintext or sha256, got %q" $adminPasswordFormat) -}}
+{{- end -}}
+{{- if and .Values.admin.create (ne $adminPasswordFormat "plaintext") (not (include "loft.adminPasswordSecretRefEnabled" .)) -}}
+  {{- fail (printf "admin.passwordSecretRef.format=%s requires admin.passwordSecretRef.name" $adminPasswordFormat) -}}
+{{- end -}}
 {{- range .Values.sidecarContainers -}}
   {{- if or (eq (default "" .name) "manager") (eq (default "" .name) "audit") -}}
     {{- fail (printf "sidecarContainers must not use the reserved name %q" .name) -}}
@@ -198,7 +206,16 @@ spec:
           value: {{ .Values.admin.email | quote }}
         - name: CHART_VERSION
           value: {{ .Chart.Version }}
-        {{- if and .Values.admin.passwordSecretRef .Values.admin.passwordSecretRef.name }}
+        {{- if .Values.admin.create }}
+        {{- if eq $adminPasswordSource "hash" }}
+        - name: ADMIN_PASSWORD_HASH
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.admin.passwordSecretRef.name | quote }}
+              key: {{ default "password" .Values.admin.passwordSecretRef.key | quote }}
+        - name: ADMIN_PASSWORD_HASH_FORMAT
+          value: {{ $adminPasswordFormat | quote }}
+        {{- else if include "loft.adminPasswordSecretRefEnabled" . }}
         - name: LOFT_ADMIN_PASSWORD
           valueFrom:
             secretKeyRef:
@@ -213,6 +230,7 @@ spec:
         {{- else }}
         - name: ADMIN_PASSWORD_HASH
           value: {{ .Values.admin.password | sha256sum | quote }}
+        {{- end }}
         {{- end }}
         {{- end }}
         {{- if .Values.admin.username }}
