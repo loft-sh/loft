@@ -3585,7 +3585,7 @@
           "type": "string"
         },
         "tenantPrefix": {
-          "description": "TenantPrefix is prepended to platform tenant names on the VAST side, so several platforms can share one cluster. It cannot be changed in place while any storage account uses the connector; deleting and recreating the connector is not covered by that check. Data key \"tenantPrefix\".",
+          "description": "TenantPrefix is prepended to platform tenant names on the VAST side, so several platforms can share one cluster. It cannot be changed in place while any storage account uses the connector, and the connector cannot be deleted while storage refers to it, so it is not recreated with another one either. Data key \"tenantPrefix\".",
           "type": "string"
         },
         "username": {
@@ -3697,7 +3697,7 @@
           "type": "string"
         },
         "tenantPrefix": {
-          "description": "TenantPrefix is prepended to platform tenant names on the WEKA side, so several platforms can share one cluster. It cannot be changed in place while any storage account uses the connector; deleting and recreating the connector is not covered by that check. Data key \"tenantPrefix\".",
+          "description": "TenantPrefix is prepended to platform tenant names on the WEKA side, so several platforms can share one cluster. It cannot be changed in place while any storage account uses the connector, and the connector cannot be deleted while storage refers to it, so it is not recreated with another one either. Data key \"tenantPrefix\".",
           "type": "string"
         },
         "username": {
