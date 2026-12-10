@@ -6880,6 +6880,13 @@
           },
           "type": "array"
         },
+        "allowedMachines": {
+          "description": "AllowedMachines restricts which Machines the NodeClaims of this project are placed on. An entry is an exact Machine name (\"metal3.bare-metal-1\") or a provider wildcard (\"metal3.*\"). It only narrows the machines the project's tenant may use, and it reserves nothing: a project without the list can still take a listed machine. If unset (nil), all Machines are allowed; an empty list disallows all Machines.",
+          "items": {
+            "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.AllowedMachine"
+          },
+          "type": "array"
+        },
         "allowedNetworkEnvironments": {
           "description": "AllowedNetworkEnvironments restricts which NetworkEnvironments can be referenced by NodeClaims in this project. NetworkEnvironments are cluster scoped and shared across projects, so this is how a project is scoped to a subset of them. Each entry is an exact NetworkEnvironment name (\"shared-vpc\"). If unset (nil), all NetworkEnvironments are allowed; an empty list disallows all NetworkEnvironments.",
           "items": {
@@ -11072,6 +11079,16 @@
       "properties": {
         "name": {
           "description": "Name is the name of the cluster that is allowed to create an environment in.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.storage.v1.AllowedMachine": {
+      "description": "AllowedMachine restricts which Machine a project's NodeClaims may be placed on.",
+      "properties": {
+        "name": {
+          "description": "Name of the Machine, or \"<provider>.*\" to allow all Machines of the given provider.",
           "type": "string"
         }
       },
