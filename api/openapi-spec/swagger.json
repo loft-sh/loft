@@ -18208,6 +18208,10 @@
           "description": "Default is true when that class is the cluster's default StorageClass.",
           "type": "boolean"
         },
+        "displayName": {
+          "description": "DisplayName is the consumer's display name, filled in when the volume is served to a caller that can read the consumer.",
+          "type": "string"
+        },
         "kind": {
           "description": "Kind is the consumer's kind, VirtualClusterInstance for a cluster.",
           "type": "string"
