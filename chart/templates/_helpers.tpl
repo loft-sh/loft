@@ -145,7 +145,7 @@ Output is truthy when enabled, empty otherwise; use in {{ if include "loft.admin
 {{- end -}}
 
 {{/*
-The format of the value admin.passwordSecretRef points at: plaintext or sha256.
+The format of the value admin.passwordSecretRef points at: plaintext, sha256 or bcrypt.
 Defaults to plaintext, also on a --reuse-values upgrade from a chart without the field.
 */}}
 {{- define "loft.adminPasswordSecretRefFormat" -}}

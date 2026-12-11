@@ -1305,6 +1305,31 @@ tests:
           content:
             name: ADMIN_PASSWORD_HASH
 
+  - it: default values render no admin password source
+    asserts:
+      - hasDocuments:
+          count: 1
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ADMIN_PASSWORD_HASH
+          any: true
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ADMIN_PASSWORD_HASH_FORMAT
+          any: true
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ADMIN_PASSWORD_ENV
+          any: true
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: LOFT_ADMIN_PASSWORD
+          any: true
+
   - it: admin.passwordSecretRef with format sha256 reads the hash from a required Secret key and ignores admin.password
     set:
       admin:
@@ -1345,6 +1370,27 @@ tests:
             name: ADMIN_PASSWORD_HASH
             value: "62f38a467d168e2af8f312abd989c7c8655ad1e6f33a5583799cc9f7640c3747" # sha256("should-be-ignored")
 
+  - it: admin.passwordSecretRef with format bcrypt reads the hash from a required Secret key
+    set:
+      admin:
+        passwordSecretRef:
+          name: platform-admin
+          format: bcrypt
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ADMIN_PASSWORD_HASH
+            valueFrom:
+              secretKeyRef:
+                name: platform-admin
+                key: password
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ADMIN_PASSWORD_HASH_FORMAT
+            value: bcrypt
+
   - it: a reused release without admin.passwordSecretRef.format keeps the plaintext path
     set:
       admin:
@@ -1363,10 +1409,10 @@ tests:
       admin:
         passwordSecretRef:
           name: platform-admin
-          format: bcrypt
+          format: argon2id
     asserts:
       - failedTemplate:
-          errorMessage: "admin.passwordSecretRef.format must be plaintext or sha256, got \"bcrypt\""
+          errorMessage: "admin.passwordSecretRef.format must be plaintext, sha256 or bcrypt, got \"argon2id\""
 
   - it: admin.create=false does not require a Secret name for a hash format
     set:

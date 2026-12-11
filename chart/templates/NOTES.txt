@@ -11,10 +11,33 @@ To learn more about the release, try:
 {{- if eq $adminPasswordSource "plaintext" }}
 
 DEPRECATED: admin.password and admin.passwordSecretRef.format=plaintext keep the admin password
-in plain text. Store a hash in the Secret and set admin.passwordSecretRef.format to sha256; see the admin.passwordSecretRef comment in `helm show values`.
+in plain text. Store a hash in the Secret and set admin.passwordSecretRef.format to sha256 or
+bcrypt; see the admin.passwordSecretRef comment in `helm show values`.
 {{- else if and (eq $adminPasswordSource "hash") .Values.admin.password }}
 
 NOTE: admin.password is ignored because admin.passwordSecretRef.format is {{ include "loft.adminPasswordSecretRefFormat" . }}. Helm still keeps
 the value in its release history; set admin.password to null to stop storing it.
+{{- else if and (eq $adminPasswordSource "none") .Release.IsInstall (not .Values.agentOnly) }}
+
+ADMIN LOGIN: the chart values leave the admin password unset. When the platform creates the
+admin user without one, it writes a reset token to the Secret loft-initial-admin-reset-token. Open
+https://<platform host>/reset-password#token=<token> to set the password.
+{{- if include "loft.embedded" . }}
+{{- $dataDir := trimSuffix "/" (default "/var/lib/loft" .Values.env.DEFAULT_DATA_DIR) }}
+With this storage setup the Secret lives in the platform's embedded API server. Read it from
+inside the platform container:
+
+  $ kubectl -n {{ .Release.Namespace }} exec deploy/{{ template "loft.fullname" . }} -c manager -- kubectl --kubeconfig {{ $dataDir }}/embedded-k8s/pki/admin.conf -n loft get secret loft-initial-admin-reset-token -o jsonpath='{.data.token}' | base64 -d
+
+The reset link is valid for 24 hours. After that, set admin.passwordSecretRef and upgrade the
+release.
+{{- else }}
+Read it with:
+
+  $ kubectl -n {{ .Release.Namespace }} get secret loft-initial-admin-reset-token -o jsonpath='{.data.token}' | base64 -d
+
+The reset link is valid for 24 hours. After that, set admin.passwordSecretRef or run
+`vcluster platform reset password`.
+{{- end }}
 {{- end }}
 {{- end }}

@@ -47,8 +47,8 @@
 {{- end -}}
 {{- $adminPasswordFormat := include "loft.adminPasswordSecretRefFormat" . -}}
 {{- $adminPasswordSource := include "loft.adminPasswordSource" . -}}
-{{- if not (has $adminPasswordFormat (list "plaintext" "sha256")) -}}
-  {{- fail (printf "admin.passwordSecretRef.format must be plaintext or sha256, got %q" $adminPasswordFormat) -}}
+{{- if not (has $adminPasswordFormat (list "plaintext" "sha256" "bcrypt")) -}}
+  {{- fail (printf "admin.passwordSecretRef.format must be plaintext, sha256 or bcrypt, got %q" $adminPasswordFormat) -}}
 {{- end -}}
 {{- if and .Values.admin.create (ne $adminPasswordFormat "plaintext") (not (include "loft.adminPasswordSecretRefEnabled" .)) -}}
   {{- fail (printf "admin.passwordSecretRef.format=%s requires admin.passwordSecretRef.name" $adminPasswordFormat) -}}

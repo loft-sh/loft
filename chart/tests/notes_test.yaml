@@ -52,7 +52,95 @@ tests:
       - notMatchRegexRaw:
           pattern: "DEPRECATED"
 
-  - it: does not print the plaintext password deprecation when no password is configured
+  - it: prints where to read the reset token without a configured password
+    release:
+      namespace: vcluster-platform
+    asserts:
+      - matchRegexRaw:
+          pattern: "ADMIN LOGIN: the chart values leave the admin password unset"
+      - matchRegexRaw:
+          pattern: "kubectl -n vcluster-platform get secret loft-initial-admin-reset-token -o jsonpath='{.data.token}'"
+      - matchRegexRaw:
+          pattern: "set admin.passwordSecretRef or run\n`vcluster platform reset password`"
+
+  - it: reads the reset token through the embedded API server with database storage
+    set:
+      config:
+        database:
+          enabled: true
+    asserts:
+      - matchRegexRaw:
+          pattern: "exec deploy/loft -c manager -- kubectl --kubeconfig /var/lib/loft/embedded-k8s/pki/admin.conf -n loft get secret"
+      - matchRegexRaw:
+          pattern: "set admin.passwordSecretRef and upgrade the"
+      - notMatchRegexRaw:
+          pattern: "vcluster platform reset password"
+
+  - it: does not print the reset token hint on an upgrade
+    release:
+      upgrade: true
+    asserts:
+      - notMatchRegexRaw:
+          pattern: "ADMIN LOGIN"
+
+  - it: reads the reset token through the embedded API server with LOFT_EMBEDDED_K8S
+    release:
+      namespace: vcluster-platform
+    set:
+      env:
+        LOFT_EMBEDDED_K8S: "true"
+    asserts:
+      - matchRegexRaw:
+          pattern: "exec deploy/loft -c manager -- kubectl --kubeconfig /var/lib/loft/embedded-k8s/pki/admin.conf -n loft get secret"
+      - notMatchRegexRaw:
+          pattern: "kubectl -n vcluster-platform get secret loft-initial-admin-reset-token"
+      - matchRegexRaw:
+          pattern: "set admin.passwordSecretRef and upgrade the"
+      - notMatchRegexRaw:
+          pattern: "vcluster platform reset password"
+
+  - it: reads the reset token through the embedded kubeconfig under DEFAULT_DATA_DIR
+    set:
+      env:
+        LOFT_EMBEDDED_K8S: "true"
+        DEFAULT_DATA_DIR: /data/loft/
+    asserts:
+      - matchRegexRaw:
+          pattern: "kubectl --kubeconfig /data/loft/embedded-k8s/pki/admin.conf -n loft get secret"
+
+  - it: does not print the reset token hint for admin.password
+    set:
+      admin:
+        password: "plaintext"
+    asserts:
+      - notMatchRegexRaw:
+          pattern: "ADMIN LOGIN"
+
+  - it: does not print the reset token hint for admin.passwordSecretRef
+    set:
+      admin:
+        passwordSecretRef:
+          name: my-admin-secret
+    asserts:
+      - notMatchRegexRaw:
+          pattern: "ADMIN LOGIN"
+
+  - it: does not print the reset token hint without admin creation
+    set:
+      admin:
+        create: false
+    asserts:
+      - notMatchRegexRaw:
+          pattern: "ADMIN LOGIN"
+
+  - it: does not print the reset token hint on an agent-only install
+    set:
+      agentOnly: true
+    asserts:
+      - notMatchRegexRaw:
+          pattern: "ADMIN LOGIN"
+
+  - it: does not print the plaintext password deprecation without a configured password
     set:
       admin:
         password: null
