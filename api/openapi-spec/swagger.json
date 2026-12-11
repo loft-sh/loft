@@ -10384,6 +10384,10 @@
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.TenantPlatformConfig",
           "description": "PlatformConfig controls which parts of its own platform configuration the tenant may set for itself. It holds no configuration values: the values live in the management tenants/config subresource."
         },
+        "slurm": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.TenantSlurm",
+          "description": "Slurm governs whether this tenant may create and see Slurm clusters."
+        },
         "sshKeys": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.TenantSSHKeys",
           "description": "SSHKeys governs the SSH keys this tenant may use for machine access."
@@ -18700,6 +18704,16 @@
         },
         "enabled": {
           "description": "Enabled gates the capability. False denies the tenant every SSH key; only true enables it. Default: disabled.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.storage.v1.TenantSlurm": {
+      "description": "TenantSlurm governs the tenant's Slurm clusters.\n\nSlurm clusters, node sets and partitions live in a project and are only ever the tenant's own: an operator cannot lend one into a tenant, so there is nothing for an Allow to narrow and Enabled is the whole capability.",
+      "properties": {
+        "enabled": {
+          "description": "Enabled gates the capability. False denies the tenant every Slurm cluster, node set and partition, including ones it created before the capability was turned off, and the UI hides Slurm from the tenant's users; only true enables it. Default: disabled.",
           "type": "boolean"
         }
       },
