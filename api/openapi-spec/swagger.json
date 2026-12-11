@@ -3601,8 +3601,8 @@
           "format": "int32",
           "type": "integer"
         },
-        "vipsPerTenant": {
-          "description": "VIPsPerTenant is how many addresses each tenant's pool gets; at least the number of CNodes spreads a tenant's clients over all of them. Defaults to 2. Data key \"vipsPerTenant\".",
+        "vipsPerPool": {
+          "description": "VIPsPerPool is how many addresses each tenant's VIP pool gets. Unset, a new pool gets four per active CNode the cluster reports when the platform connects, and at least two, as VAST advises. A change applies to pools created after it; existing pools keep their addresses. The range must hold one pool per expected tenant: a tenant whose pool no longer fits is refused. Data key \"vipsPerPool\".",
           "format": "int32",
           "type": "integer"
         }
@@ -18990,13 +18990,17 @@
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.VastStorageMount",
           "description": "Mount configures the NFS mounts machines perform at boot. Platform side, not sent to VAST."
         },
+        "qosPolicy": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
+          "description": "QoSPolicy is the tenant's QoS, the tenant's qos object in POST /tenants/, for example {\"static_limits\": {\"max_reads_bw_mbps\": 50000}}. VAST 5.5 applies it to the tenant as a whole, above any limits of its views."
+        },
         "quota": {
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
           "description": "Quota is the body of POST /quotas/ minus name, path and tenant_id. hard_limit defaults to the storage size."
         },
         "tenant": {
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
-          "description": "Tenant is the body of POST /tenants/ minus name."
+          "description": "Tenant is the body of POST /tenants/ minus name and qos. Its capacity_rules is the tenant's quota: hard_limit is the platform's, the sum of the tenant's storage sizes on the connector and at least 1Gi, and the other keys pass through."
         },
         "view": {
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
@@ -19024,9 +19028,13 @@
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
           "description": "CSIRole is the body of POST /roles/ for the tenant-scoped role the platform and the CSI managers hold, minus name and tenant_id. permissions_list defaults to view_logical, create_logical, edit_logical and delete_logical."
         },
+        "qosPolicy": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
+          "description": "QoSPolicy is the tenant's QoS, the tenant's qos object in POST /tenants/, for example {\"static_limits\": {\"max_reads_bw_mbps\": 50000}}. VAST 5.5 applies it to the tenant as a whole, above any limits of its views."
+        },
         "tenant": {
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
-          "description": "Tenant is the body of POST /tenants/ minus name."
+          "description": "Tenant is the body of POST /tenants/ minus name and qos. Its capacity_rules is the tenant's quota: hard_limit is the platform's, the sum of the tenant's storage sizes on the connector and at least 1Gi, and the other keys pass through."
         },
         "vipPool": {
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
