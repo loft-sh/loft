@@ -1,0 +1,97 @@
+suite: NOTES
+templates:
+  - NOTES.txt
+
+tests:
+  - it: prints the plaintext password deprecation for admin.password
+    set:
+      admin:
+        password: "plaintext"
+    asserts:
+      - matchRegexRaw:
+          pattern: "DEPRECATED: admin.password and admin.passwordSecretRef.format=plaintext keep the admin password"
+
+  - it: prints the plaintext password deprecation for admin.passwordSecretRef
+    set:
+      admin:
+        passwordSecretRef:
+          name: my-admin-secret
+    asserts:
+      - matchRegexRaw:
+          pattern: "DEPRECATED: admin.password and admin.passwordSecretRef.format=plaintext keep the admin password"
+
+  - it: prints the plaintext password deprecation for a passwordSecretRef without admin.password
+    set:
+      admin:
+        password: null
+        passwordSecretRef:
+          name: my-admin-secret
+    asserts:
+      - matchRegexRaw:
+          pattern: "DEPRECATED: admin.password and admin.passwordSecretRef.format=plaintext keep the admin password"
+
+  - it: does not print the plaintext password deprecation on the sha256 path
+    set:
+      admin:
+        password: null
+        passwordSecretRef:
+          name: my-admin-secret
+          format: sha256
+    asserts:
+      - notMatchRegexRaw:
+          pattern: "DEPRECATED"
+
+  - it: does not print the plaintext password deprecation when admin.create is false
+    set:
+      admin:
+        create: false
+        password: "plaintext"
+        passwordSecretRef:
+          name: my-admin-secret
+    asserts:
+      - notMatchRegexRaw:
+          pattern: "DEPRECATED"
+
+  - it: does not print the plaintext password deprecation when no password is configured
+    set:
+      admin:
+        password: null
+    asserts:
+      - notMatchRegexRaw:
+          pattern: "DEPRECATED"
+
+  - it: says admin.password is ignored next to a hashed admin.passwordSecretRef
+    set:
+      admin:
+        password: "plaintext"
+        passwordSecretRef:
+          name: my-admin-secret
+          format: sha256
+    asserts:
+      - matchRegexRaw:
+          pattern: "NOTE: admin.password is ignored because admin.passwordSecretRef.format is sha256"
+      - notMatchRegexRaw:
+          pattern: "DEPRECATED"
+
+  - it: does not say admin.password is ignored without admin.password
+    set:
+      admin:
+        password: null
+        passwordSecretRef:
+          name: my-admin-secret
+          format: sha256
+    asserts:
+      - notMatchRegexRaw:
+          pattern: "is ignored"
+
+  - it: does not say admin.password is ignored when admin.create is false
+    set:
+      admin:
+        create: false
+        password: "plaintext"
+        passwordSecretRef:
+          name: my-admin-secret
+          format: sha256
+    asserts:
+      - notMatchRegexRaw:
+          pattern: "is ignored"
