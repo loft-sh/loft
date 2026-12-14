@@ -9857,7 +9857,7 @@
           "type": "string"
         },
         "usedBy": {
-          "description": "UsedBy lists the clusters the storage is delivered to, written by the platform from what each cluster's storage stack delivers. A tenant reads only the clusters it can see, and at most the first 100 of them.",
+          "description": "UsedBy lists the clusters the storage is delivered to, then the machines that mount it. The platform writes the clusters from what each cluster's storage stack delivers; the machines, NodeClaims whose vcluster.com/storage-mounts property names the storage, are listed when it is served, by namespace and name. A tenant reads only the consumers it can see, and at most the first 100 of them.",
           "items": {
             "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.StorageVolumeUser"
           },
@@ -18209,7 +18209,7 @@
       "description": "StorageVolumeUser is one consumer a storage volume is delivered to.",
       "properties": {
         "default": {
-          "description": "Default is true when that class is the cluster's default StorageClass.",
+          "description": "Default is true when that class is the cluster's default StorageClass. False for a machine.",
           "type": "boolean"
         },
         "displayName": {
@@ -18217,7 +18217,7 @@
           "type": "string"
         },
         "kind": {
-          "description": "Kind is the consumer's kind, VirtualClusterInstance for a cluster.",
+          "description": "Kind is the consumer's kind, VirtualClusterInstance for a cluster and NodeClaim for a machine.",
           "type": "string"
         },
         "name": {
@@ -18233,7 +18233,7 @@
           "type": "string"
         },
         "storageClass": {
-          "description": "StorageClass is the class claims in the cluster name to use the storage.",
+          "description": "StorageClass is the class claims in the cluster name to use the storage. Empty for a machine.",
           "type": "string"
         }
       },
