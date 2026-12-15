@@ -4398,6 +4398,12 @@
         "nodeProviderNICoDiagnosticsResult": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoDiagnosticsResult"
         },
+        "nodeProviderNICoMachineResult": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoMachineResult"
+        },
+        "nodeProviderNICoSiteInventoryResult": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoSiteInventoryResult"
+        },
         "nodeProviderTerraformValidateResult": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderTerraformValidateResult"
         },
@@ -5953,6 +5959,454 @@
           "type": "string"
         }
       },
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoMachineAlert": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "on": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "on"
+      ],
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoMachineBIOS": {
+      "properties": {
+        "date": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoMachineBMC": {
+      "properties": {
+        "ip": {
+          "type": "string"
+        },
+        "mac": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoMachineConsumer": {
+      "properties": {
+        "controlPlane": {
+          "description": "ControlPlane is true when the machine is a control plane node of the cluster.",
+          "type": "boolean"
+        },
+        "displayName": {
+          "description": "DisplayName is the display name of an instance.",
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "name": {
+          "description": "Name is the name of the consumer in the project: the cluster, or the NodeClaim for an instance.",
+          "type": "string"
+        },
+        "nodePool": {
+          "description": "NodePool is the node pool of the cluster the NodeClaim belongs to.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "name"
+      ],
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoMachineHealth": {
+      "properties": {
+        "alerts": {
+          "description": "Alerts are the health checks NICo reports as failing.",
+          "items": {
+            "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoMachineAlert"
+          },
+          "type": "array"
+        },
+        "successes": {
+          "description": "Successes are the health checks NICo reports as passing.",
+          "items": {
+            "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoMachineSuccess"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoMachineInstance": {
+      "properties": {
+        "error": {
+          "description": "Error is why the instance could not be read. ID, Name and Status are then what NICo reports with the machine.",
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "ips": {
+          "description": "IPs are the addresses of the interfaces of the instance.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "name": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoMachineInterface": {
+      "properties": {
+        "ips": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "mac": {
+          "type": "string"
+        },
+        "primary": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoMachineNodeClaim": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "phase": {
+          "description": "Phase is the phase of the NodeClaim. Unset when the NodeClaim the platform Machine names does not exist.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "namespace",
+        "name"
+      ],
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoMachineResult": {
+      "properties": {
+        "bios": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoMachineBIOS",
+          "description": "BIOS is unset when NICo returns no hardware data for the machine."
+        },
+        "bmc": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoMachineBMC",
+          "description": "BMC is unset when NICo returns no BMC data for the machine."
+        },
+        "health": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoMachineHealth"
+        },
+        "history": {
+          "description": "History are the statuses NICo keeps for the machine, newest first.",
+          "items": {
+            "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoMachineStatus"
+          },
+          "type": "array"
+        },
+        "hostname": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "instanceTypeId": {
+          "type": "string"
+        },
+        "instanceTypeName": {
+          "type": "string"
+        },
+        "interfaces": {
+          "items": {
+            "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoMachineInterface"
+          },
+          "type": "array"
+        },
+        "machine": {
+          "description": "Machine is the name of the platform Machine. Unset until the machine sync created it.",
+          "type": "string"
+        },
+        "maintenanceMessage": {
+          "type": "string"
+        },
+        "nodeTypes": {
+          "description": "NodeTypes are the NodeTypes that select the machine.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "status": {
+          "description": "Status is the status NICo reports.",
+          "type": "string"
+        },
+        "statusSince": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Time",
+          "description": "StatusSince is when the machine took the status. Unset when the status history of NICo does not say."
+        },
+        "usedBy": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoMachineUsedBy"
+        }
+      },
+      "required": [
+        "id",
+        "health",
+        "usedBy"
+      ],
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoMachineStatus": {
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "since": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Time",
+          "description": "Since is when the machine took the status."
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "since"
+      ],
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoMachineSuccess": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoMachineUsedBy": {
+      "description": "NodeProviderNICoMachineUsedBy is what holds the machine. Every part is unset when the machine does not have it.",
+      "properties": {
+        "consumer": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoMachineConsumer",
+          "description": "Consumer is what the NodeClaim provisions the machine for."
+        },
+        "instance": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoMachineInstance",
+          "description": "Instance is the NICo instance on the machine."
+        },
+        "nicoTenantId": {
+          "description": "NICoTenantID is the id of the NICo tenant that owns the instance.",
+          "type": "string"
+        },
+        "nodeClaim": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoMachineNodeClaim",
+          "description": "NodeClaim is the NodeClaim that holds the platform Machine."
+        },
+        "project": {
+          "description": "Project is the project of the NodeClaim.",
+          "type": "string"
+        },
+        "tenant": {
+          "description": "Tenant is the Tenant that owns the NodeClaim, or without a NodeClaim the Tenant the platform Machine is assigned to. Unset for the platform.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoSiteInventoryGoneMachine": {
+      "properties": {
+        "heldBy": {
+          "type": "string"
+        },
+        "name": {
+          "description": "Name is the name of the platform Machine.",
+          "type": "string"
+        },
+        "phase": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "heldBy"
+      ],
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoSiteInventoryInstanceType": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "nodeTypes": {
+          "description": "NodeTypes are the NodeTypes that select a machine of the instance type.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoSiteInventoryMachine": {
+      "properties": {
+        "alertCount": {
+          "description": "AlertCount is the number of health alerts NICo reports.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "flags": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "hostname": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "instanceTypeId": {
+          "type": "string"
+        },
+        "instanceTypeName": {
+          "type": "string"
+        },
+        "machine": {
+          "description": "Machine is the name of the platform Machine. Unset until the machine sync created it.",
+          "type": "string"
+        },
+        "nodeClaim": {
+          "description": "NodeClaim is the NodeClaim that holds the platform Machine, as \"<namespace>/<name>\".",
+          "type": "string"
+        },
+        "nodeTypes": {
+          "description": "NodeTypes are the NodeTypes that select the machine.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "phase": {
+          "description": "Phase is the phase of the platform Machine.",
+          "type": "string"
+        },
+        "status": {
+          "description": "Status is the status NICo reports.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "alertCount"
+      ],
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoSiteInventoryResult": {
+      "properties": {
+        "goneMachines": {
+          "description": "GoneMachines are platform Machines of the provider that NICo no longer lists.",
+          "items": {
+            "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoSiteInventoryGoneMachine"
+          },
+          "type": "array"
+        },
+        "instanceTypes": {
+          "description": "InstanceTypes are the instance types of the site, and those its machines name.",
+          "items": {
+            "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoSiteInventoryInstanceType"
+          },
+          "type": "array"
+        },
+        "instanceTypesRead": {
+          "description": "InstanceTypesRead is false when the instance types could not be read. Instance types then carry no names.",
+          "type": "boolean"
+        },
+        "machines": {
+          "description": "Machines are the machines NICo lists for the site.",
+          "items": {
+            "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoSiteInventoryMachine"
+          },
+          "type": "array"
+        },
+        "readTime": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Time",
+          "description": "ReadTime is when the machines were read from NICo."
+        },
+        "sync": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoSiteInventorySync",
+          "description": "Sync is how the provider's platform Machines follow NICo."
+        }
+      },
+      "required": [
+        "readTime",
+        "instanceTypesRead",
+        "instanceTypes",
+        "machines",
+        "sync"
+      ],
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoSiteInventorySync": {
+      "properties": {
+        "lastSyncTime": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Time",
+          "description": "LastSyncTime is the newest sync time of the provider's platform Machines. Unset when it has none. The sync writes it at most once a minute for a machine that did not change."
+        },
+        "reason": {
+          "description": "Reason is why the machines are not in sync.",
+          "type": "string"
+        },
+        "synced": {
+          "description": "Synced is false when a platform Machine of the provider is not in sync with NICo.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "synced"
+      ],
       "type": "object"
     },
     "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderSpec": {
