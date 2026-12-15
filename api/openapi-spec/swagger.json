@@ -4395,6 +4395,9 @@
         "nodeProviderExecResult": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderExecResult"
         },
+        "nodeProviderNICoDiagnosticsResult": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoDiagnosticsResult"
+        },
         "nodeProviderTerraformValidateResult": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderTerraformValidateResult"
         },
@@ -5823,6 +5826,134 @@
           "version": "v1"
         }
       ]
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoDiagnosticsCheck": {
+      "properties": {
+        "cause": {
+          "description": "Cause is why the check failed, or why it did not apply.",
+          "type": "string"
+        },
+        "detail": {
+          "description": "Detail is the value the check is about, such as the network mode.",
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "result": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "result"
+      ],
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoDiagnosticsIPBlock": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "prefix": {
+          "type": "string"
+        },
+        "prefixLength": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "protocolVersion": {
+          "type": "string"
+        },
+        "routingType": {
+          "type": "string"
+        },
+        "siteId": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "tenantId": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoDiagnosticsMachines": {
+      "properties": {
+        "error": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "ready": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "total": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "total",
+        "ready",
+        "error"
+      ],
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoDiagnosticsResult": {
+      "properties": {
+        "checks": {
+          "description": "Checks are the checks in the order they ran.",
+          "items": {
+            "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoDiagnosticsCheck"
+          },
+          "type": "array"
+        },
+        "nico": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoDiagnosticsSummary",
+          "description": "NICo is what the checks read from NICo."
+        },
+        "readTime": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Time",
+          "description": "ReadTime is when the checks ran."
+        }
+      },
+      "required": [
+        "readTime",
+        "checks"
+      ],
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoDiagnosticsSummary": {
+      "properties": {
+        "machines": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoDiagnosticsMachines",
+          "description": "Machines counts the machines of the site. Unset when they could not be read."
+        },
+        "networkMode": {
+          "type": "string"
+        },
+        "siteIPBlock": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoDiagnosticsIPBlock",
+          "description": "SiteIPBlock is the site IP block as NICo returns it. Unset when none is configured or it could not be read."
+        },
+        "siteId": {
+          "type": "string"
+        },
+        "siteName": {
+          "type": "string"
+        }
+      },
+      "type": "object"
     },
     "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderSpec": {
       "description": "NodeProviderSpec defines the desired state of NodeProvider. Exactly one provider type must be set.",
