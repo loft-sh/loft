@@ -4748,6 +4748,10 @@
           },
           "type": "array"
         },
+        "console": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineConsoleStatus",
+          "description": "Console says whether the platform can open the machine's serial console through machines/console. The provider fills it during inventory sync. Empty when the provider does not offer serial consoles."
+        },
         "hardware": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineHardware",
           "description": "Hardware is the machine's discovered hardware inventory."
@@ -14208,6 +14212,23 @@
       ],
       "type": "object"
     },
+    "com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineConsoleStatus": {
+      "description": "MachineConsoleStatus says whether the platform can open a machine's serial console.",
+      "properties": {
+        "message": {
+          "description": "Message says why the console is not supported, when it is not.",
+          "type": "string"
+        },
+        "supported": {
+          "description": "Supported is true when the machine's provider can open its serial console.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "supported"
+      ],
+      "type": "object"
+    },
     "com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineHardware": {
       "description": "MachineHardware is the normalized hardware inventory of a machine.",
       "properties": {
@@ -15155,6 +15176,10 @@
         "bmcProxy": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.ServiceEndpoint",
           "description": "BMCProxy is the nico-bmc-proxy this provider's machines are read through. It authenticates the platform by client certificate and forwards Redfish reads to a machine's BMC, so the platform never holds a BMC credential itself. Without it, a machine of this provider that a machine validation profile selects reports Unsupported."
+        },
+        "sshConsole": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.NICoSSHConsoleEndpoint",
+          "description": "SSHConsole is NICo's SSH console service, nico-ssh-console-rs, which the platform opens the serial console of this provider's machines and nodes through. It authenticates the platform by an OpenSSH user certificate that status.nico.sshConsole names the CA of. Without it, this provider offers no serial consoles."
         }
       },
       "required": [
@@ -15185,6 +15210,28 @@
       },
       "required": [
         "enabled"
+      ],
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.storage.v1.NICoSSHConsoleEndpoint": {
+      "description": "NICoSSHConsoleEndpoint is how the platform reaches a site's nico-ssh-console-rs. Which host it dials comes from the provider's NICo Site, as for NICo's own console users: port 22 of the Site's serialConsoleHostname. A Site whose serial console NICo has turned off has no console here either.",
+      "properties": {
+        "address": {
+          "description": "Address overrides the host and port the platform dials, such as console.site-a.example.com:22, for a platform that reaches the site's console under another name than the Site names.",
+          "type": "string"
+        },
+        "hostKey": {
+          "description": "HostKey is the service's SSH host public key in authorized_keys format, such as the ssh_host_ed25519_key_pub of the site's ssh-host-key Secret. The platform accepts no other key.",
+          "type": "string"
+        },
+        "role": {
+          "description": "Role is the site's admin_certificate_role, which the platform names in every certificate it signs. A certificate with it opens the console of every machine of the site, so the platform decides who may open which.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hostKey",
+        "role"
       ],
       "type": "object"
     },
@@ -15901,12 +15948,30 @@
       },
       "type": "object"
     },
+    "com.github.loft-sh.api.v5.pkg.apis.storage.v1.NodeProviderNICoSSHConsoleStatus": {
+      "description": "NodeProviderNICoSSHConsoleStatus is the SSH console configuration the site team copies from the platform.",
+      "properties": {
+        "userCA": {
+          "description": "UserCA is the public key of the CA the platform signs its SSH user certificates with, in authorized_keys format. The platform derives it from its license key and keeps it nowhere else, so a restart republishes the same key and a regenerated license key publishes a different one.",
+          "type": "string"
+        },
+        "userCAFingerprint": {
+          "description": "UserCAFingerprint is the SHA256 fingerprint of UserCA, as ssh-keygen -l prints it. The site lists it in nico-ssh-console-rs's openssh_certificate_ca_fingerprints.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "com.github.loft-sh.api.v5.pkg.apis.storage.v1.NodeProviderNICoStatus": {
       "description": "NodeProviderNICoStatus is what a NICo node provider publishes about itself.",
       "properties": {
         "bmcProxy": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.NodeProviderNICoBMCProxyStatus",
           "description": "BMCProxy is what the site has to trust and grant before the platform can read this provider's machines through nico-bmc-proxy. It is published while spec.nico.endpoints.bmcProxy is set and cleared when it is removed."
+        },
+        "sshConsole": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.NodeProviderNICoSSHConsoleStatus",
+          "description": "SSHConsole is what the site has to trust before the platform can open serial consoles through nico-ssh-console-rs. It is published while spec.nico.endpoints.sshConsole is set and cleared when it is removed."
         }
       },
       "type": "object"
@@ -24411,6 +24476,12 @@
       "type": "string",
       "uniqueItems": true
     },
+    "encryption-r4id-D42": {
+      "in": "query",
+      "name": "encryption",
+      "type": "boolean",
+      "uniqueItems": true
+    },
     "fieldManager-7c6nTn1T": {
       "description": "fieldManager is a name associated with the actor or entity that is making these changes. The value must be less than or 128 characters long, and only contain printable characters, as defined by https://golang.org/pkg/unicode/#IsPrint. This field is required for apply requests (application/apply-patch) but optional for non-apply patch types (JsonPatch, MergePatch, StrategicMergePatch).",
       "in": "query",
@@ -24485,6 +24556,12 @@
       "type": "integer",
       "uniqueItems": true
     },
+    "method-zNgCf2V-": {
+      "in": "query",
+      "name": "method",
+      "type": "string",
+      "uniqueItems": true
+    },
     "namespace-vgWSWtn3": {
       "description": "object name and auth scope, such as for teams and projects",
       "in": "path",
@@ -24498,6 +24575,12 @@
       "in": "query",
       "name": "orphanDependents",
       "type": "boolean",
+      "uniqueItems": true
+    },
+    "port-8tT1vZpq": {
+      "in": "query",
+      "name": "port",
+      "type": "integer",
       "uniqueItems": true
     },
     "pretty-tJGM1-ng": {
@@ -24576,6 +24659,12 @@
       "in": "query",
       "name": "tailLines",
       "type": "integer",
+      "uniqueItems": true
+    },
+    "target-fPN1FIW0": {
+      "in": "query",
+      "name": "target",
+      "type": "string",
       "uniqueItems": true
     },
     "timeoutSeconds-yvYezaOC": {
@@ -30310,6 +30399,60 @@
         }
       }
     },
+    "/apis/management.loft.sh/v1/machines/{name}/console": {
+      "get": {
+        "consumes": [
+          "*/*"
+        ],
+        "description": "connect GET requests to console of Machine",
+        "operationId": "connectManagementLoftShV1GetMachineConsole",
+        "produces": [
+          "*/*"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "schemes": [
+          "https"
+        ],
+        "tags": [
+          "managementLoftSh_v1"
+        ],
+        "x-kubernetes-action": "connect",
+        "x-kubernetes-group-version-kind": {
+          "group": "management.loft.sh",
+          "kind": "MachineConsole",
+          "version": "v1"
+        }
+      },
+      "parameters": [
+        {
+          "$ref": "#/parameters/encryption-r4id-D42"
+        },
+        {
+          "$ref": "#/parameters/method-zNgCf2V-"
+        },
+        {
+          "description": "name of the MachineConsole",
+          "in": "path",
+          "name": "name",
+          "required": true,
+          "type": "string",
+          "uniqueItems": true
+        },
+        {
+          "$ref": "#/parameters/port-8tT1vZpq"
+        },
+        {
+          "$ref": "#/parameters/target-fPN1FIW0"
+        }
+      ]
+    },
     "/apis/management.loft.sh/v1/machinevalidationprofiles": {
       "delete": {
         "consumes": [
@@ -32241,6 +32384,63 @@
           "version": "v1"
         }
       }
+    },
+    "/apis/management.loft.sh/v1/namespaces/{namespace}/nodeclaims/{name}/console": {
+      "get": {
+        "consumes": [
+          "*/*"
+        ],
+        "description": "connect GET requests to console of NodeClaim",
+        "operationId": "connectManagementLoftShV1GetNamespacedNodeClaimConsole",
+        "produces": [
+          "*/*"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "schemes": [
+          "https"
+        ],
+        "tags": [
+          "managementLoftSh_v1"
+        ],
+        "x-kubernetes-action": "connect",
+        "x-kubernetes-group-version-kind": {
+          "group": "management.loft.sh",
+          "kind": "NodeClaimConsole",
+          "version": "v1"
+        }
+      },
+      "parameters": [
+        {
+          "$ref": "#/parameters/encryption-r4id-D42"
+        },
+        {
+          "$ref": "#/parameters/method-zNgCf2V-"
+        },
+        {
+          "description": "name of the NodeClaimConsole",
+          "in": "path",
+          "name": "name",
+          "required": true,
+          "type": "string",
+          "uniqueItems": true
+        },
+        {
+          "$ref": "#/parameters/namespace-vgWSWtn3"
+        },
+        {
+          "$ref": "#/parameters/port-8tT1vZpq"
+        },
+        {
+          "$ref": "#/parameters/target-fPN1FIW0"
+        }
+      ]
     },
     "/apis/management.loft.sh/v1/namespaces/{namespace}/nodeclaims/{name}/status": {
       "get": {

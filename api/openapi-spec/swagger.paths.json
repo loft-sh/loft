@@ -5703,6 +5703,60 @@
       }
     }
   },
+  "/apis/management.loft.sh/v1/machines/{name}/console": {
+    "get": {
+      "consumes": [
+        "*/*"
+      ],
+      "description": "connect GET requests to console of Machine",
+      "operationId": "connectManagementLoftShV1GetMachineConsole",
+      "produces": [
+        "*/*"
+      ],
+      "responses": {
+        "200": {
+          "description": "OK",
+          "schema": {
+            "type": "string"
+          }
+        }
+      },
+      "schemes": [
+        "https"
+      ],
+      "tags": [
+        "managementLoftSh_v1"
+      ],
+      "x-kubernetes-action": "connect",
+      "x-kubernetes-group-version-kind": {
+        "group": "management.loft.sh",
+        "kind": "MachineConsole",
+        "version": "v1"
+      }
+    },
+    "parameters": [
+      {
+        "$ref": "#/parameters/encryption-r4id-D42"
+      },
+      {
+        "$ref": "#/parameters/method-zNgCf2V-"
+      },
+      {
+        "description": "name of the MachineConsole",
+        "in": "path",
+        "name": "name",
+        "required": true,
+        "type": "string",
+        "uniqueItems": true
+      },
+      {
+        "$ref": "#/parameters/port-8tT1vZpq"
+      },
+      {
+        "$ref": "#/parameters/target-fPN1FIW0"
+      }
+    ]
+  },
   "/apis/management.loft.sh/v1/machinevalidationprofiles": {
     "delete": {
       "consumes": [
@@ -7634,6 +7688,63 @@
         "version": "v1"
       }
     }
+  },
+  "/apis/management.loft.sh/v1/namespaces/{namespace}/nodeclaims/{name}/console": {
+    "get": {
+      "consumes": [
+        "*/*"
+      ],
+      "description": "connect GET requests to console of NodeClaim",
+      "operationId": "connectManagementLoftShV1GetNamespacedNodeClaimConsole",
+      "produces": [
+        "*/*"
+      ],
+      "responses": {
+        "200": {
+          "description": "OK",
+          "schema": {
+            "type": "string"
+          }
+        }
+      },
+      "schemes": [
+        "https"
+      ],
+      "tags": [
+        "managementLoftSh_v1"
+      ],
+      "x-kubernetes-action": "connect",
+      "x-kubernetes-group-version-kind": {
+        "group": "management.loft.sh",
+        "kind": "NodeClaimConsole",
+        "version": "v1"
+      }
+    },
+    "parameters": [
+      {
+        "$ref": "#/parameters/encryption-r4id-D42"
+      },
+      {
+        "$ref": "#/parameters/method-zNgCf2V-"
+      },
+      {
+        "description": "name of the NodeClaimConsole",
+        "in": "path",
+        "name": "name",
+        "required": true,
+        "type": "string",
+        "uniqueItems": true
+      },
+      {
+        "$ref": "#/parameters/namespace-vgWSWtn3"
+      },
+      {
+        "$ref": "#/parameters/port-8tT1vZpq"
+      },
+      {
+        "$ref": "#/parameters/target-fPN1FIW0"
+      }
+    ]
   },
   "/apis/management.loft.sh/v1/namespaces/{namespace}/nodeclaims/{name}/status": {
     "get": {
