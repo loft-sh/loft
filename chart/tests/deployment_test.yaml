@@ -526,7 +526,7 @@ tests:
           count: 1
       - equal:
           path: spec.template.spec.containers[1].image
-          value: "library/alpine:3.24.3"
+          value: "library/alpine:3.25.0"
 
   - it: Setting image overwrites default
     set:
@@ -741,7 +741,7 @@ tests:
     asserts:
       - equal:
           path: spec.template.spec.containers[1].image
-          value: "example.com/library/alpine:3.24.3"
+          value: "example.com/library/alpine:3.25.0"
 
   - it: Setting only audit.imageRef.tag uses defaults for registry and repository
     set:
@@ -763,7 +763,7 @@ tests:
     asserts:
       - equal:
           path: spec.template.spec.containers[1].image
-          value: "docker.io/custom/busybox:3.24.3"
+          value: "docker.io/custom/busybox:3.25.0"
 
   - it: Setting product to vcluster-pro with imageRef takes precedence over image
     set:
