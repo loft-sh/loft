@@ -3540,6 +3540,20 @@
       },
       "type": "object"
     },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.ConnectorStorageS3Spec": {
+      "description": "ConnectorStorageS3Spec is the S3 endpoint a storage system's tenants use. Clients address buckets path-style.",
+      "properties": {
+        "caData": {
+          "description": "CAData is the PEM bundle that verifies the S3 endpoint; the connector's caData when empty. Data key \"s3CaData\".",
+          "type": "string"
+        },
+        "endpoint": {
+          "description": "Endpoint is the URL the AI cloud exposes in front of the S3 servers, for example https://s3.example.com:9000. Data key \"s3Endpoint\".",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "com.github.loft-sh.api.v5.pkg.apis.management.v1.ConnectorStorageSpec": {
       "description": "ConnectorStorageSpec configures the storage system StorageProfiles provision storage volume on. A StorageProfile names the connector through spec.connectorRef and the storage volume controller logs in with these credentials to create vendor tenants, identities and volumes.\n\nOne field per block is a credential under the Connector type's view rule: weka.password and vast.password are served to a caller who could update this connector and empty for every other caller, and on update an empty value keeps the stored one, so a redacted read written back never clears the password.",
       "properties": {
@@ -3695,6 +3709,10 @@
         "password": {
           "description": "Password is its password. Data key \"password\". Required on create. A credential (see the type comment): an empty value on update keeps the stored one.",
           "type": "string"
+        },
+        "s3": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.ConnectorStorageS3Spec",
+          "description": "S3 is where tenants reach the cluster's S3 service. Without it, storages whose profile lists s3 get no object access."
         },
         "tenantPrefix": {
           "description": "TenantPrefix is prepended to platform tenant names on the WEKA side, so several platforms can share one cluster. It cannot be changed in place while any storage account uses the connector, and the connector cannot be deleted while storage refers to it, so it is not recreated with another one either. Data key \"tenantPrefix\".",
@@ -10253,7 +10271,7 @@
           "description": "Owner holds the owner of this object"
         },
         "protocols": {
-          "description": "Protocols is how tenants reach the tier's data: posix (the vendor's native file client), nfs, smb, s3 or block, one or several for the same data. WEKA serves posix today, VAST nfs.",
+          "description": "Protocols is how tenants reach the tier's data: posix (the vendor's native file client), nfs, smb, s3 or block, one or several for the same data. WEKA serves posix and s3, VAST nfs. s3 is only valid next to the file protocol: it adds a bucket over the storage's volume.",
           "items": {
             "type": "string"
           },
@@ -10311,6 +10329,50 @@
         {
           "group": "management.loft.sh",
           "kind": "StorageVolume",
+          "version": "v1"
+        }
+      ]
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.StorageVolumeCredentials": {
+      "description": "StorageVolumeCredentials is the S3 access to one storage volume: where its bucket is and the tenant's S3 keys. Served by GET on the credentials subresource to callers that can see the storage and hold get on storagevolumes/credentials. Every read is audited.",
+      "properties": {
+        "accessKey": {
+          "description": "AccessKey is the tenant's S3 access key.",
+          "type": "string"
+        },
+        "apiVersion": {
+          "description": "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+          "type": "string"
+        },
+        "bucket": {
+          "description": "Bucket is the storage's bucket.",
+          "type": "string"
+        },
+        "caData": {
+          "description": "CAData is the PEM bundle that verifies the endpoint, empty when the endpoint needs none.",
+          "type": "string"
+        },
+        "endpoint": {
+          "description": "Endpoint is the S3 endpoint URL. Clients address the bucket path-style.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "Kind is a string value representing the REST resource this object represents. Servers may infer this from the endpoint the client submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+          "type": "string"
+        },
+        "metadata": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
+        },
+        "secretKey": {
+          "description": "SecretKey is the tenant's S3 secret key.",
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "x-kubernetes-group-version-kind": [
+        {
+          "group": "management.loft.sh",
+          "kind": "StorageVolumeCredentials",
           "version": "v1"
         }
       ]
@@ -10428,6 +10490,10 @@
         "message": {
           "description": "Message is a human readable message for the phase.",
           "type": "string"
+        },
+        "object": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.StorageVolumeObject",
+          "description": "Object is the S3 bucket over the volume, recorded once object access is ready. It stays recorded for the delete when object access fails, and goes once a profile that drops s3 took the bucket out of the tenant's policy; a tenant reads it only while ObjectReady is True. Only for a storage whose profile lists s3."
         },
         "phase": {
           "description": "Phase is the lifecycle phase.",
@@ -18880,6 +18946,10 @@
         "mount": {
           "description": "Mount is the mount-only identity machines mount with.",
           "type": "string"
+        },
+        "s3": {
+          "description": "S3 is the tenant's S3 identity, minted with the first storage that offers s3. Its keys stay in the Secret.",
+          "type": "string"
         }
       },
       "type": "object"
@@ -18938,6 +19008,24 @@
         },
         "used": {
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.api.resource.Quantity"
+        }
+      },
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.storage.v1.StorageVolumeObject": {
+      "description": "StorageVolumeObject is where a storage's data is reached over S3.",
+      "properties": {
+        "bucket": {
+          "description": "Bucket is the bucket over the storage's volume.",
+          "type": "string"
+        },
+        "endpoint": {
+          "description": "Endpoint is the S3 endpoint URL the connector names.",
+          "type": "string"
+        },
+        "pathStyle": {
+          "description": "PathStyle is true when clients address the bucket in the path rather than the host name.",
+          "type": "boolean"
         }
       },
       "type": "object"
@@ -20095,6 +20183,10 @@
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
           "description": "MountUser is the body of POST /users for the mount-only identity machines mount with, minus username and password. The role defaults to Regular, which a mount token needs."
         },
+        "s3User": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
+          "description": "S3User is the body of POST /users for the tenant's S3 identity, minus username, password, role (always S3) and org. posix_uid and posix_gid, the owner of objects written over S3, default to 0."
+        },
         "tenant": {
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
           "description": "Tenant is the body of POST /tenants minus name, username and password."
@@ -20112,6 +20204,10 @@
         "mountUser": {
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
           "description": "MountUser is the body of POST /users for the mount-only identity machines mount with, minus username and password. The role defaults to Regular, which a mount token needs."
+        },
+        "s3User": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
+          "description": "S3User is the body of POST /users for the tenant's S3 identity, minus username, password, role (always S3) and org. posix_uid and posix_gid, the owner of objects written over S3, default to 0."
         },
         "tenant": {
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
@@ -48785,6 +48881,52 @@
           "version": "v1"
         }
       }
+    },
+    "/apis/management.loft.sh/v1/storagevolumes/{name}/credentials": {
+      "get": {
+        "consumes": [
+          "*/*"
+        ],
+        "description": "read credentials of the specified StorageVolume",
+        "operationId": "readManagementLoftShV1StorageVolumeCredentials",
+        "produces": [
+          "application/json",
+          "application/yaml"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.StorageVolumeCredentials"
+            }
+          }
+        },
+        "schemes": [
+          "https"
+        ],
+        "tags": [
+          "managementLoftSh_v1"
+        ],
+        "x-kubernetes-action": "get",
+        "x-kubernetes-group-version-kind": {
+          "group": "management.loft.sh",
+          "kind": "StorageVolumeCredentials",
+          "version": "v1"
+        }
+      },
+      "parameters": [
+        {
+          "description": "name of the StorageVolumeCredentials",
+          "in": "path",
+          "name": "name",
+          "required": true,
+          "type": "string",
+          "uniqueItems": true
+        },
+        {
+          "$ref": "#/parameters/pretty-tJGM1-ng"
+        }
+      ]
     },
     "/apis/management.loft.sh/v1/storagevolumes/{name}/status": {
       "get": {

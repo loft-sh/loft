@@ -23418,6 +23418,52 @@
       }
     }
   },
+  "/apis/management.loft.sh/v1/storagevolumes/{name}/credentials": {
+    "get": {
+      "consumes": [
+        "*/*"
+      ],
+      "description": "read credentials of the specified StorageVolume",
+      "operationId": "readManagementLoftShV1StorageVolumeCredentials",
+      "produces": [
+        "application/json",
+        "application/yaml"
+      ],
+      "responses": {
+        "200": {
+          "description": "OK",
+          "schema": {
+            "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.StorageVolumeCredentials"
+          }
+        }
+      },
+      "schemes": [
+        "https"
+      ],
+      "tags": [
+        "managementLoftSh_v1"
+      ],
+      "x-kubernetes-action": "get",
+      "x-kubernetes-group-version-kind": {
+        "group": "management.loft.sh",
+        "kind": "StorageVolumeCredentials",
+        "version": "v1"
+      }
+    },
+    "parameters": [
+      {
+        "description": "name of the StorageVolumeCredentials",
+        "in": "path",
+        "name": "name",
+        "required": true,
+        "type": "string",
+        "uniqueItems": true
+      },
+      {
+        "$ref": "#/parameters/pretty-tJGM1-ng"
+      }
+    ]
+  },
   "/apis/management.loft.sh/v1/storagevolumes/{name}/status": {
     "get": {
       "consumes": [
