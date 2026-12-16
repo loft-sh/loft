@@ -184,12 +184,12 @@ persistence:
 # Additional options for audit logging
 audit:
   enableSideCar: false
-  image: library/alpine:3.24.3
+  image: library/alpine:3.25.0
   # Default audit image ref. Default values are:
 # imageRef:
 #   registry: docker.io
 #   repository: library/alpine
-#   tag: 3.24.3
+#   tag: 3.25.0
   # Deprecated, use persistence instead
   persistence:
     enabled: false
