@@ -4873,8 +4873,8 @@
           "description": "InBand is the check that runs a workload on the machine, such as a burn-in test. It runs on the machines of a node provider with a validation tier, in that tier's validation cluster. A machine of a node provider without a validation tier does not run it."
         },
         "machines": {
-          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineSelection",
-          "description": "Machines are the machines the profile applies to across all node providers. Unset selects no machine, and an empty selector selects every machine."
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineValidationProfileMachines",
+          "description": "Machines are the machines the profile applies to across all node providers, and whether it validates each machine or each group. Unset selects no machine, and an empty selector selects every machine."
         },
         "outOfBand": {
           "description": "OutOfBand holds the checks the controller reads from a BMC without running anything on the machine, such as firmware settings.",
@@ -14814,6 +14814,48 @@
       ],
       "type": "object"
     },
+    "com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineGroupValidationStatus": {
+      "description": "MachineGroupValidationStatus is where the group of a machine stands. A group is the machines of one node provider with the same value under LabelKey.",
+      "properties": {
+        "labelKey": {
+          "description": "LabelKey is the label the group profiles read the group from.",
+          "type": "string"
+        },
+        "message": {
+          "description": "Message says what the group waits for, or how it ended.",
+          "type": "string"
+        },
+        "passedCount": {
+          "description": "PassedCount is how many machines of the group have passed.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "profiles": {
+          "description": "Profiles are the group profiles that select the machine.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "result": {
+          "description": "Result is where the group stands.\n\nPossible enum values:\n - `\"Passed\"` is once the group was complete and its machines were released together.\n - `\"Waiting\"` is while the machine passed and waits for its group to be complete. It keeps the machine from tenants.",
+          "enum": [
+            "Passed",
+            "Waiting"
+          ],
+          "type": "string"
+        },
+        "value": {
+          "description": "Value is the machine's value under LabelKey, which names its group.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "labelKey",
+        "value"
+      ],
+      "type": "object"
+    },
     "com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineHardware": {
       "description": "MachineHardware is the normalized hardware inventory of a machine.",
       "properties": {
@@ -14992,7 +15034,7 @@
           "description": "Rejoin tracks putting a machine that passed back into the validation cluster after it was released. A rejoin runs no Certification."
         },
         "result": {
-          "description": "Result is where the attempt stands. Only Passed lets the machine be assigned to a tenant or used for an instance on a provider with a validation tier.\n\nPossible enum values:\n - `\"JoinFailed\"` is when the validation NodeClaim failed or the node did not join before the join deadline.\n - `\"Joining\"` is while the validation NodeClaim exists and its node has not joined the validation cluster.\n - `\"Passed\"` is once the Certification passed.\n - `\"Running\"` is while the Certification runs on the node.\n - `\"SetupFailed\"` is when the Certification did not test the node: its ConfigMap is missing or not understood, the Certification kind is not served in the validation cluster, the setup deadline passed, or the Certification failed without recording the node, succeeded without testing it, was deleted, or did not finish within its timeouts and the setup timeout. It is also when until the setup deadline no machine validation profile with an in-band check selected the machine or its labels were not known. For a profile, it is also when until the setup deadline the profile was gone, its check was one this version cannot run or its ConfigMap was missing, when its ConfigMap is not understood, and when its template cannot run in one Certification with another profile's.\n - `\"Starting\"` is once the node joined and before the Certification runs.\n - `\"TestFailed\"` is when the Certification failed and recorded the node in the failed nodes of a category. The message lists the reasons recorded for the node.",
+          "description": "Result is where the attempt stands. Only Passed lets the machine be assigned to a tenant or used for an instance on a provider with a validation tier, and only once its group, if it is held for one, passed.\n\nPossible enum values:\n - `\"JoinFailed\"` is when the validation NodeClaim failed or the node did not join before the join deadline.\n - `\"Joining\"` is while the validation NodeClaim exists and its node has not joined the validation cluster.\n - `\"Passed\"` is once the Certification passed.\n - `\"Running\"` is while the Certification runs on the node.\n - `\"SetupFailed\"` is when the Certification did not test the node: its ConfigMap is missing or not understood, the Certification kind is not served in the validation cluster, the setup deadline passed, or the Certification failed without recording the node, succeeded without testing it, was deleted, or did not finish within its timeouts and the setup timeout. It is also when until the setup deadline no machine validation profile with an in-band check selected the machine or its labels were not known. For a profile, it is also when until the setup deadline the profile was gone, its check was one this version cannot run or its ConfigMap was missing, when its ConfigMap is not understood, and when its template cannot run in one Certification with another profile's.\n - `\"Starting\"` is once the node joined and before the Certification runs.\n - `\"TestFailed\"` is when the Certification failed and recorded the node in the failed nodes of a category. The message lists the reasons recorded for the node.",
           "enum": [
             "JoinFailed",
             "Joining",
@@ -15311,6 +15353,47 @@
       ],
       "type": "object"
     },
+    "com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineValidationProfileGroup": {
+      "description": "MachineValidationProfileGroup says how the selected machines of one node provider form groups.",
+      "properties": {
+        "expectedMachineCount": {
+          "description": "ExpectedMachineCount is how many machines of a group have to pass before the group is complete.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "labelKey": {
+          "description": "LabelKey is the machine label whose value names the machine's group, such as a rack. A machine without a value is never held for a group.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "labelKey",
+        "expectedMachineCount"
+      ],
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineValidationProfileMachines": {
+      "description": "MachineValidationProfileMachines selects the machines of a profile and says what it validates.",
+      "properties": {
+        "group": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineValidationProfileGroup",
+          "description": "Group says how machines form groups when Target is Group. Required then, refused otherwise."
+        },
+        "selector": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.LabelSelector",
+          "description": "Selector is matched against Machine labels. A Machine carries its provider record's labels (BareMetalHost, NICo machine) except platform keys, plus labels set on the Machine itself."
+        },
+        "target": {
+          "description": "Target is what the profile validates: each machine (Machine, the default), or each group of machines (Group), whose passed machines it holds until the group is complete.\n\nPossible enum values:\n - `\"Group\"` holds each selected machine that passed until its group is complete, and then releases the group together.\n - `\"Machine\"` runs the in-band check on each selected machine.",
+          "enum": [
+            "Group",
+            "Machine"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineValidationProfileResult": {
       "description": "MachineValidationProfileResult is what one machine validation profile decided for a machine.",
       "properties": {
@@ -15461,6 +15544,10 @@
     "com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineValidationStatus": {
       "description": "MachineValidationStatus holds the results of a machine's validation: the in-band attempt, which runs a workload on the machine, and the last check against its machine validation profiles, which reads its BMC without running anything on it.",
       "properties": {
+        "group": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineGroupValidationStatus",
+          "description": "Group is the group a machine that passed its in-band attempt is held for, set when a machine validation profile with target Group selects it. Every machine of the group carries the same block. It gates assigning the machine to a tenant and using it for an instance until its result is Passed."
+        },
         "inBand": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineInBandValidationStatus",
           "description": "InBand is the machine's last in-band attempt, which runs on it the in-band checks of the machine validation profiles that select it, in the validation cluster of its NodeProvider's validation tier. It gates assigning the machine to a tenant and using it for an instance."
