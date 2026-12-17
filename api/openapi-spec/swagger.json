@@ -10277,6 +10277,13 @@
         "protocols": {
           "description": "Protocols is how tenants reach the tier's data: posix (the vendor's native file client), nfs, smb, s3 or block, one or several for the same data. WEKA serves posix and s3, VAST nfs and s3. s3 is only valid next to the file protocol: it adds a bucket over the storage's volume.",
           "items": {
+            "enum": [
+              "block",
+              "nfs",
+              "posix",
+              "s3",
+              "smb"
+            ],
             "type": "string"
           },
           "type": "array"
@@ -10446,6 +10453,13 @@
         "protocols": {
           "description": "Protocols are the protocols the storage offers, recorded from its profile when the storage is created next to its copy of the vendor section, so a later edit of the profile's protocols only affects storages created after it. s3 here gives the storage a bucket over its volume. Fixed once recorded. A storage created before the record existed gets it from its profile on its next reconcile.",
           "items": {
+            "enum": [
+              "block",
+              "nfs",
+              "posix",
+              "s3",
+              "smb"
+            ],
             "type": "string"
           },
           "type": "array"
