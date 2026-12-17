@@ -3598,6 +3598,10 @@
           "description": "Password is its password. Data key \"password\". Required on create. A credential (see the type comment): an empty value on update keeps the stored one.",
           "type": "string"
         },
+        "s3": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.ConnectorStorageS3Spec",
+          "description": "S3 is where tenants reach the cluster's S3 service. Without it, each tenant's buckets are served at https:// and the first address of the tenant's VIP pool, verified by caData."
+        },
         "tenantPrefix": {
           "description": "TenantPrefix is prepended to platform tenant names on the VAST side, so several platforms can share one cluster. It cannot be changed in place while any storage account uses the connector, and the connector cannot be deleted while storage refers to it, so it is not recreated with another one either. Data key \"tenantPrefix\".",
           "type": "string"
@@ -10271,7 +10275,7 @@
           "description": "Owner holds the owner of this object"
         },
         "protocols": {
-          "description": "Protocols is how tenants reach the tier's data: posix (the vendor's native file client), nfs, smb, s3 or block, one or several for the same data. WEKA serves posix and s3, VAST nfs. s3 is only valid next to the file protocol: it adds a bucket over the storage's volume.",
+          "description": "Protocols is how tenants reach the tier's data: posix (the vendor's native file client), nfs, smb, s3 or block, one or several for the same data. WEKA serves posix and s3, VAST nfs and s3. s3 is only valid next to the file protocol: it adds a bucket over the storage's volume.",
           "items": {
             "type": "string"
           },
@@ -10439,6 +10443,13 @@
           "description": "Profile names the StorageProfile the storage is created from. Immutable.",
           "type": "string"
         },
+        "protocols": {
+          "description": "Protocols are the protocols the storage offers, recorded from its profile when the storage is created next to its copy of the vendor section, so a later edit of the profile's protocols only affects storages created after it. s3 here gives the storage a bucket over its volume. Fixed once recorded. A storage created before the record existed gets it from its profile on its next reconcile.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "size": {
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.api.resource.Quantity",
           "description": "Size is the capacity of the volume. Growing it grows the vendor quota first and the volume after; shrinking is passed to the vendor, which refuses it when used data does not fit."
@@ -10493,7 +10504,7 @@
         },
         "object": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.StorageVolumeObject",
-          "description": "Object is the S3 bucket over the volume, recorded once object access is ready. It stays recorded for the delete when object access fails, and goes once a profile that drops s3 took the bucket out of the tenant's policy; a tenant reads it only while ObjectReady is True. Only for a storage whose profile lists s3."
+          "description": "Object is the S3 bucket over the volume, recorded once object access is ready. It stays recorded for the delete when object access fails, and while the storage system still serves a bucket the storage gives up; a tenant reads it only while ObjectReady is True. Only for a storage whose spec.protocols lists s3."
         },
         "phase": {
           "description": "Phase is the lifecycle phase.",
@@ -18948,7 +18959,7 @@
           "type": "string"
         },
         "s3": {
-          "description": "S3 is the tenant's S3 identity, minted with the first storage that offers s3. Its keys stay in the Secret.",
+          "description": "S3 is the tenant's S3 identity, which this account mints once a storage of the tenant on the connector offers s3, and reports from the pass that mints it. Its keys stay in the Secret.",
           "type": "string"
         }
       },
@@ -19020,7 +19031,7 @@
           "type": "string"
         },
         "endpoint": {
-          "description": "Endpoint is the S3 endpoint URL the connector names.",
+          "description": "Endpoint is the S3 endpoint URL: the connector's S3 endpoint, or on VAST without one, the first VIP of the tenant's pool.",
           "type": "string"
         },
         "pathStyle": {
@@ -19829,7 +19840,7 @@
         },
         "view": {
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
-          "description": "View is the body of POST /views/ minus name, path, policy_id and tenant_id. The path is /<tenant>/<storage>; protocols defaults to NFS and create_dir to true."
+          "description": "View is the body of POST /views/ minus name, path, policy_id, tenant_id, bucket and bucket_owner. The path is /<tenant>/<storage>; protocols defaults to NFS, may not list S3, which the platform adds when spec.protocols lists s3, and create_dir defaults to true."
         },
         "viewPolicy": {
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
@@ -19881,7 +19892,7 @@
         },
         "view": {
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
-          "description": "View is the body of POST /views/ minus name, path, policy_id and tenant_id. The path is /<tenant>/<storage>; protocols defaults to NFS and create_dir to true."
+          "description": "View is the body of POST /views/ minus name, path, policy_id, tenant_id, bucket and bucket_owner. The path is /<tenant>/<storage>; protocols defaults to NFS, may not list S3, which the platform adds when spec.protocols lists s3, and create_dir defaults to true."
         },
         "viewPolicy": {
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
