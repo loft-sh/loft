@@ -6,3 +6,15 @@ To learn more about the release, try:
 
   $ helm status {{ .Release.Name }}
   $ helm get all {{ .Release.Name }}
+{{- $adminPasswordSource := include "loft.adminPasswordSource" . }}
+{{- if .Values.admin.create }}
+{{- if eq $adminPasswordSource "plaintext" }}
+
+DEPRECATED: admin.password and admin.passwordSecretRef.format=plaintext keep the admin password
+in plain text. Store a hash in the Secret and set admin.passwordSecretRef.format to sha256; see the admin.passwordSecretRef comment in `helm show values`.
+{{- else if and (eq $adminPasswordSource "hash") .Values.admin.password }}
+
+NOTE: admin.password is ignored because admin.passwordSecretRef.format is {{ include "loft.adminPasswordSecretRefFormat" . }}. Helm still keeps
+the value in its release history; set admin.password to null to stop storing it.
+{{- end }}
+{{- end }}
