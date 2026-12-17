@@ -97,6 +97,18 @@ tls:
 
 # Additional enviroment variables in the form of
 # VAR_NAME: VAR_VALUE
+#
+# For example, LOFT_SYSTEM_IDENTITIES exempts comma-separated user names or groups
+# on the control plane cluster from the 403 on storagevolumes, storageprofiles and
+# storageaccounts for a caller the platform cannot place. It grants no permission
+# and adds no read-only limit; RBAC decides. With list and watch only, the identity
+# gets empty lists. With get, it reads the storagevolumes of all tenants in the
+# tenant view, and full storageprofiles and storageaccounts. With write verbs, it
+# can change all three kinds. An identity the platform impersonates is never
+# exempt, but impersonating a listed name or group through the control plane
+# cluster's API server is. An ArgoCD managing in-cluster needs this for its cluster
+# cache:
+#   LOFT_SYSTEM_IDENTITIES: system:serviceaccount:argocd:argocd-application-controller
 env: {}
 
 # Additional environment variables in the form of
