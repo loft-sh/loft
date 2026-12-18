@@ -14908,6 +14908,23 @@
     "com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineGroupValidationStatus": {
       "description": "MachineGroupValidationStatus is where the group of a machine stands. A group is the machines of one node provider with the same value under LabelKey.",
       "properties": {
+        "attempt": {
+          "description": "Attempt counts the group tests of the group, 0 before the first.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "certification": {
+          "description": "Certification is the NCRE Certification of the group test, in the validation cluster.",
+          "type": "string"
+        },
+        "clusterUID": {
+          "description": "ClusterUID is the UID of the validation cluster the group test's Certification was created in, which the tier may no longer name.",
+          "type": "string"
+        },
+        "finishTime": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Time",
+          "description": "FinishTime is when the group test ended."
+        },
         "labelKey": {
           "description": "LabelKey is the label the group profiles read the group from.",
           "type": "string"
@@ -14929,12 +14946,19 @@
           "type": "array"
         },
         "result": {
-          "description": "Result is where the group stands.\n\nPossible enum values:\n - `\"Passed\"` is once the group was complete and its machines were released together.\n - `\"Waiting\"` is while the machine passed and waits for its group to be complete. It keeps the machine from tenants.",
+          "description": "Result is where the group stands.\n\nPossible enum values:\n - `\"Passed\"` is once the group test passed and the machines of the group were released together.\n - `\"Running\"` is while the group test runs across the held machines of the group.\n - `\"SetupFailed\"` is once the group test could not test the group. Every machine of the group stays held.\n - `\"TestFailed\"` is once the group test failed on a node of the group. Every machine of the group stays held.\n - `\"Waiting\"` is while the machine passed and waits for its group to be complete. It keeps the machine from tenants.",
           "enum": [
             "Passed",
+            "Running",
+            "SetupFailed",
+            "TestFailed",
             "Waiting"
           ],
           "type": "string"
+        },
+        "startTime": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Time",
+          "description": "StartTime is when the group test started."
         },
         "value": {
           "description": "Value is the machine's value under LabelKey, which names its group.",
