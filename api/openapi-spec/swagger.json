@@ -14925,6 +14925,10 @@
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Time",
           "description": "FinishTime is when the group test ended."
         },
+        "holdStartTime": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Time",
+          "description": "HoldStartTime is when the machine was held for this group, at its pass or when it moved to the group. The wait for the group counts from the earliest among its waiting machines."
+        },
         "labelKey": {
           "description": "LabelKey is the label the group profiles read the group from.",
           "type": "string"
@@ -14946,12 +14950,13 @@
           "type": "array"
         },
         "result": {
-          "description": "Result is where the group stands.\n\nPossible enum values:\n - `\"Passed\"` is once the group test passed and the machines of the group were released together.\n - `\"Running\"` is while the group test runs across the held machines of the group.\n - `\"SetupFailed\"` is once the group test could not test the group. Every machine of the group stays held.\n - `\"TestFailed\"` is once the group test failed on a node of the group. Every machine of the group stays held.\n - `\"Waiting\"` is while the machine passed and waits for its group to be complete. It keeps the machine from tenants.",
+          "description": "Result is where the group stands.\n\nPossible enum values:\n - `\"Passed\"` is once the group test passed and the machines of the group were released together.\n - `\"Running\"` is while the group test runs across the held machines of the group.\n - `\"SetupFailed\"` is once the group test could not test the group. Every machine of the group stays held.\n - `\"TestFailed\"` is once the group test failed on a node of the group. Every machine of the group stays held.\n - `\"TimedOut\"` is once the group did not complete within the node provider's groupWaitTimeout. Every machine of the group stays held.\n - `\"Waiting\"` is while the machine passed and waits for its group to be complete. It keeps the machine from tenants.",
           "enum": [
             "Passed",
             "Running",
             "SetupFailed",
             "TestFailed",
+            "TimedOut",
             "Waiting"
           ],
           "type": "string"
@@ -16904,6 +16909,10 @@
         "certificationPollInterval": {
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Duration",
           "description": "CertificationPollInterval is how often the platform checks the running Certification for its result. A Certification that runs for hours can be checked less often. Defaults to 1m."
+        },
+        "groupWaitTimeout": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Duration",
+          "description": "GroupWaitTimeout is how long a group of machines, such as a rack, waits to become complete, counted from when the first of its waiting machines was held for it, at its pass or its move into the group. A group that runs out of time stays held as TimedOut. A machine that passes or moves into it later waits a fresh timeout, and starts the group test if it completes the group. Defaults to 24h."
         },
         "joinTimeout": {
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Duration",
