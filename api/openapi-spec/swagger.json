@@ -16693,6 +16693,29 @@
       },
       "type": "object"
     },
+    "com.github.loft-sh.api.v5.pkg.apis.storage.v1.NodeProviderNICoAPIStatus": {
+      "description": "NodeProviderNICoAPIStatus describes the version of NICo's REST API.",
+      "properties": {
+        "observedGeneration": {
+          "description": "ObservedGeneration is the NodeProvider generation whose spec the platform used to read the version.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "since": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Time",
+          "description": "Since is when the platform first saw this value of Version."
+        },
+        "version": {
+          "description": "Version is the release NICo's REST API reports. It is empty when NICo answered without a usable release.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "since",
+        "observedGeneration"
+      ],
+      "type": "object"
+    },
     "com.github.loft-sh.api.v5.pkg.apis.storage.v1.NodeProviderNICoBMCProxyStatus": {
       "description": "NodeProviderNICoBMCProxyStatus is the proxy configuration the site team copies from the platform.",
       "properties": {
@@ -16728,6 +16751,10 @@
     "com.github.loft-sh.api.v5.pkg.apis.storage.v1.NodeProviderNICoStatus": {
       "description": "NodeProviderNICoStatus is what a NICo node provider publishes about itself.",
       "properties": {
+        "api": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.NodeProviderNICoAPIStatus",
+          "description": "API holds the last version read from NICo's REST API. It is absent if the platform has never read the version."
+        },
         "bmcProxy": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.NodeProviderNICoBMCProxyStatus",
           "description": "BMCProxy is what the site has to trust and grant before the platform can read this provider's machines through nico-bmc-proxy. It is published while spec.nico.endpoints.bmcProxy is set and cleared when it is removed."
