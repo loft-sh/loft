@@ -1,0 +1,24 @@
+suite: Ingress
+templates:
+  - ingress.yaml
+
+tests:
+  - it: points at the http port by default
+    set:
+      ingress:
+        enabled: true
+    asserts:
+      - equal:
+          path: spec.rules[0].http.paths[0].backend.service.port.number
+          value: 80
+
+  - it: refuses to render without the service http port
+    set:
+      ingress:
+        enabled: true
+      service:
+        http:
+          enabled: false
+    asserts:
+      - failedTemplate:
+          errorPattern: "ingress.enabled needs service.http.enabled"

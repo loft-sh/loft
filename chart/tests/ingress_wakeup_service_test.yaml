@@ -1,0 +1,20 @@
+suite: Ingress wakeup service
+templates:
+  - ingress-wakeup-service.yaml
+
+tests:
+  - it: is deployed by default
+    asserts:
+      - hasDocuments:
+          count: 1
+      - equal:
+          path: metadata.name
+          value: loft-ingress-wakeup-agent
+
+  - it: is left out when ingressWakeup.enabled is false
+    set:
+      ingressWakeup:
+        enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0

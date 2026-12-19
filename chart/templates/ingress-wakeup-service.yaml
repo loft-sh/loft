@@ -1,3 +1,4 @@
+{{- if include "loft.ingressWakeupEnabled" . }}
 apiVersion: v1
 kind: Service
 metadata:
@@ -5,7 +6,7 @@ metadata:
   namespace: {{ .Release.Namespace }}
   labels:
     app: {{ template "loft.fullname" . }}
-    loft.sh/service: {{ template "loft.fullname" . }}
+    loft.sh/service: {{ template "loft.fullname" . }}-ingress-wakeup-agent
     chart: "{{ .Chart.Name }}-{{ .Chart.Version }}"
     release: "{{ .Release.Name }}"
     heritage: "{{ .Release.Service }}"
@@ -16,6 +17,11 @@ spec:
       port: 9090
       targetPort: 9090
       protocol: TCP
+    - name: http-mirror
+      port: 9091
+      targetPort: 9091
+      protocol: TCP
   selector:
     app: {{ template "loft.fullname" . }}
     release: {{ .Release.Name }}
+{{- end }}
