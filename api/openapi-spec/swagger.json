@@ -4902,7 +4902,7 @@
         },
         "machines": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineValidationProfileMachines",
-          "description": "Machines are the machines the profile applies to across all node providers, and whether it validates each machine or each group. Unset selects no machine, and an empty selector selects every machine."
+          "description": "Machines are the machines the profile applies to across all node providers, and whether it validates each machine or each group."
         },
         "outOfBand": {
           "description": "OutOfBand holds the checks the controller reads from a BMC without running anything on the machine, such as firmware settings.",
@@ -15403,7 +15403,7 @@
         },
         "machines": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineSelection",
-          "description": "Machines selects the provider's Machines this NodeType draws from. Unset or empty selects every Machine of the provider."
+          "description": "Machines selects the provider's Machines this NodeType draws from."
         },
         "metadata": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.ManagedNodeTypeObjectMeta",
@@ -15467,7 +15467,7 @@
       "properties": {
         "selector": {
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.LabelSelector",
-          "description": "Selector is matched against Machine labels. A Machine carries its provider record's labels (BareMetalHost, NICo machine) except platform keys, plus labels set on the Machine itself."
+          "description": "Selector is matched against Machine labels. A Machine carries its provider record's labels (BareMetalHost, NICo machine) except platform keys, plus labels set on the Machine itself. Unset selects no Machine; an empty selector ({}) selects every Machine."
         }
       },
       "type": "object"
@@ -15671,7 +15671,7 @@
         },
         "selector": {
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.LabelSelector",
-          "description": "Selector is matched against Machine labels. A Machine carries its provider record's labels (BareMetalHost, NICo machine) except platform keys, plus labels set on the Machine itself."
+          "description": "Selector is matched against Machine labels. A Machine carries its provider record's labels (BareMetalHost, NICo machine) except platform keys, plus labels set on the Machine itself. Unset selects no Machine; an empty selector ({}) selects every Machine."
         },
         "target": {
           "description": "Target is what the profile validates: each machine (Machine, the default), or each group of machines (Group), whose passed machines it holds until the group is complete.\n\nPossible enum values:\n - `\"Group\"` holds each selected machine that passed until its group is complete, and then releases the group together.\n - `\"Machine\"` runs the in-band check on each selected machine.",
@@ -16040,7 +16040,7 @@
       "properties": {
         "bareMetalHosts": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.Metal3BareMetalHosts",
-          "description": "Deprecated: use machines.selector. Read only while machines.selector is unset."
+          "description": "Deprecated: use machines.selector. Read only while machines.selector is unset. A node type with neither selector selects no Machine."
         },
         "cost": {
           "description": "Cost is the instance cost. The higher the cost, the less likely it is to be selected. If empty, cost is automatically calculated from the resources specified.",
@@ -16057,7 +16057,7 @@
         },
         "machines": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineSelection",
-          "description": "Machines selects the provider's Machines this NodeType draws from. Unset or empty selects every Machine of the provider."
+          "description": "Machines selects the provider's Machines this NodeType draws from."
         },
         "metadata": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.ManagedNodeTypeObjectMeta",
