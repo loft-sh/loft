@@ -4423,6 +4423,9 @@
         "nodeProviderNICoMachineResult": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoMachineResult"
         },
+        "nodeProviderNICoNodeClaimTraceResult": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoNodeClaimTraceResult"
+        },
         "nodeProviderNICoSiteInventoryResult": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoSiteInventoryResult"
         },
@@ -6215,7 +6218,7 @@
         },
         "since": {
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Time",
-          "description": "Since is when the machine took the status."
+          "description": "Since is when the object took the status."
         },
         "status": {
           "type": "string"
@@ -6269,6 +6272,116 @@
           "type": "string"
         }
       },
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoNodeClaimTraceResult": {
+      "properties": {
+        "consumer": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoMachineConsumer",
+          "description": "Consumer is what the NodeClaim provisions a machine for."
+        },
+        "phase": {
+          "description": "Phase is the phase of the NodeClaim.",
+          "type": "string"
+        },
+        "steps": {
+          "description": "Steps are the provisioning steps of the NodeClaim in the order the platform performs them.",
+          "items": {
+            "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoNodeClaimTraceStep"
+          },
+          "type": "array"
+        },
+        "stuckStep": {
+          "description": "StuckStep is the first step that is not done. Unset when every step is done.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "steps"
+      ],
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoNodeClaimTraceStep": {
+      "properties": {
+        "addresses": {
+          "description": "Addresses are the IP addresses of the node, on the joined step: the address the platform recorded, else the ones NICo reports for the instance, else the ones of the primary interface of the machine.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "detail": {
+          "description": "Detail is what the platform holds for the step: the name of the NodeType, Tenant, NetworkEnvironment, Machine or OSImage, or the name of the node.",
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "message": {
+          "description": "Message is the message of the NodeClaim condition that holds the step.",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "objects": {
+          "description": "Objects are the NICo objects of the step.",
+          "items": {
+            "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoObject"
+          },
+          "type": "array"
+        },
+        "reason": {
+          "description": "Reason is the reason of the NodeClaim condition that holds the step.",
+          "type": "string"
+        },
+        "result": {
+          "type": "string"
+        },
+        "since": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Time",
+          "description": "Since is when the NodeClaim condition that holds the step last changed."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "result"
+      ],
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoObject": {
+      "properties": {
+        "error": {
+          "description": "Error is why the object could not be read from NICo.",
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "description": "Kind is the kind of the NICo object, such as VPC or Instance.",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "status": {
+          "description": "Status is the status NICo reports.",
+          "type": "string"
+        },
+        "statusHistory": {
+          "description": "StatusHistory is the statuses NICo reports for an Instance with the message of each, newest first.",
+          "items": {
+            "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoMachineStatus"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "id"
+      ],
       "type": "object"
     },
     "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoSiteInventoryGoneMachine": {
