@@ -4429,6 +4429,9 @@
         "nodeProviderNICoSiteInventoryResult": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoSiteInventoryResult"
         },
+        "nodeProviderNICoTenantResult": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoTenantResult"
+        },
         "nodeProviderTerraformValidateResult": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderTerraformValidateResult"
         },
@@ -6371,7 +6374,7 @@
           "type": "string"
         },
         "statusHistory": {
-          "description": "StatusHistory is the statuses NICo reports for an Instance with the message of each, newest first.",
+          "description": "StatusHistory is the statuses NICo reports for an Instance or a tenant account with the message of each, newest first.",
           "items": {
             "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoMachineStatus"
           },
@@ -6541,6 +6544,59 @@
       },
       "required": [
         "synced"
+      ],
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoTenantResult": {
+      "properties": {
+        "steps": {
+          "description": "Steps are the onboarding steps of the Tenant in the order the platform performs them.",
+          "items": {
+            "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoTenantStep"
+          },
+          "type": "array"
+        },
+        "stuckStep": {
+          "description": "StuckStep is the first step that is not done. Unset when every step is done or not needed.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "steps"
+      ],
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoTenantStep": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "message": {
+          "description": "Message is the message of the NICoOnboarded condition, when it belongs to the step.",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "objects": {
+          "description": "Objects are the NICo objects of the step. For site access that is not needed they are the allocations of the Tenant at the site that already give it access.",
+          "items": {
+            "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoObject"
+          },
+          "type": "array"
+        },
+        "reason": {
+          "description": "Reason is the reason of the NICoOnboarded condition, when it belongs to the step.",
+          "type": "string"
+        },
+        "result": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "result"
       ],
       "type": "object"
     },
