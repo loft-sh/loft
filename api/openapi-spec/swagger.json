@@ -15063,8 +15063,9 @@
           "type": "array"
         },
         "result": {
-          "description": "Result is where the group stands.\n\nPossible enum values:\n - `\"Passed\"` is once the group test passed and the machines of the group were released together.\n - `\"Running\"` is while the group test runs across the held machines of the group.\n - `\"SetupFailed\"` is once the group test could not test the group. Every machine of the group stays held.\n - `\"TestFailed\"` is once the group test failed on a node of the group. Every machine of the group stays held.\n - `\"TimedOut\"` is once the group did not complete within the node provider's groupWaitTimeout. Every machine of the group stays held.\n - `\"Waiting\"` is while the machine passed and waits for its group to be complete. It keeps the machine from tenants.",
+          "description": "Result is where the group stands.\n\nPossible enum values:\n - `\"Blocked\"` is while the group is misconfigured: more of its machines are selected than expected, or its group profiles expect different counts. It starts once the cause is fixed. Its groupWaitTimeout keeps running, and it becomes TimedOut when that ends.\n - `\"Passed\"` is once the group test passed and the machines of the group were released together.\n - `\"Running\"` is while the group test runs across the held machines of the group.\n - `\"SetupFailed\"` is once the group test could not test the group. Every machine of the group stays held.\n - `\"TestFailed\"` is once the group test failed on a node of the group. Every machine of the group stays held.\n - `\"TimedOut\"` is once the group did not start its group test within the node provider's groupWaitTimeout, as it was not complete or was Blocked. Every machine of the group stays held.\n - `\"Waiting\"` is while the machine passed and waits for its group to be complete. It keeps the machine from tenants.",
           "enum": [
+            "Blocked",
             "Passed",
             "Running",
             "SetupFailed",
