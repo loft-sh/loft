@@ -4432,6 +4432,9 @@
         "nodeProviderNICoNodeClaimTraceResult": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoNodeClaimTraceResult"
         },
+        "nodeProviderNICoOSImageResult": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoOSImageResult"
+        },
         "nodeProviderNICoSiteInventoryResult": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoSiteInventoryResult"
         },
@@ -6523,6 +6526,65 @@
         "id",
         "name",
         "result"
+      ],
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoOSImageOrg": {
+      "properties": {
+        "drain": {
+          "description": "Drain is what holds the entry while the OSImage is being deleted.",
+          "type": "string"
+        },
+        "error": {
+          "description": "Error is why the operating systems of the org could not be read from NICo.",
+          "type": "string"
+        },
+        "image": {
+          "description": "Image compares the image checksum of the operating system with the one the platform sends today. Unset when either is unknown.",
+          "type": "string"
+        },
+        "nodeClaims": {
+          "description": "NodeClaims are the NodeClaims that boot from the operating system.",
+          "items": {
+            "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoNetworkEnvironmentNodeClaim"
+          },
+          "type": "array"
+        },
+        "operatingSystem": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoObject",
+          "description": "OperatingSystem is the NICo operating system the platform materialized into the org. Unset when NICo has none."
+        },
+        "org": {
+          "description": "Org is the NICo org, set only when it is neither a Tenant's nor the provider org.",
+          "type": "string"
+        },
+        "siteStatus": {
+          "description": "SiteStatus is the status of the operating system at the site of the node provider.",
+          "type": "string"
+        },
+        "tenant": {
+          "description": "Tenant is the Tenant onboarded into the org through the node provider. Unset for the provider org.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoOSImageResult": {
+      "properties": {
+        "deleting": {
+          "description": "Deleting is true while the OSImage is being deleted.",
+          "type": "boolean"
+        },
+        "orgs": {
+          "description": "Orgs are the NICo orgs the OSImage is materialized into through the node provider.",
+          "items": {
+            "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoOSImageOrg"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "orgs"
       ],
       "type": "object"
     },
