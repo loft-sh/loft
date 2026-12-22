@@ -4417,6 +4417,9 @@
         "nodeProviderExecResult": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderExecResult"
         },
+        "nodeProviderNICoCapacityResult": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoCapacityResult"
+        },
         "nodeProviderNICoDiagnosticsResult": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoDiagnosticsResult"
         },
@@ -5860,6 +5863,90 @@
           "version": "v1"
         }
       ]
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoCapacityClaim": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "nodeType": {
+          "description": "NodeType is the NodeType of the NodeClaim. Unset for a NodeClaim pinned to a machine.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "namespace",
+        "name"
+      ],
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoCapacityNodeType": {
+      "properties": {
+        "blockedBy": {
+          "description": "BlockedBy is what keeps the Tenant from another NodeClaim of the NodeType. Unset when nothing does.",
+          "type": "string"
+        },
+        "freeMachines": {
+          "description": "FreeMachines is the number of machines a new NodeClaim of the Tenant could take.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "quota": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoCapacityQuota",
+          "description": "Quota is the quota of the Tenant for the NodeType. Unset when no quota applies."
+        }
+      },
+      "required": [
+        "name",
+        "freeMachines"
+      ],
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoCapacityQuota": {
+      "properties": {
+        "limit": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "used": {
+          "description": "Used is the number of NodeClaims that count against the quota, as a create counts them.",
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "used",
+        "limit"
+      ],
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoCapacityResult": {
+      "properties": {
+        "nodeTypes": {
+          "description": "NodeTypes are the NodeTypes of the node provider that the Tenant may use.",
+          "items": {
+            "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoCapacityNodeType"
+          },
+          "type": "array"
+        },
+        "waitingClaims": {
+          "description": "WaitingClaims are the NodeClaims of the Tenant on the node provider that are Pending.",
+          "items": {
+            "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoCapacityClaim"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "nodeTypes"
+      ],
+      "type": "object"
     },
     "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoDiagnosticsCheck": {
       "properties": {
