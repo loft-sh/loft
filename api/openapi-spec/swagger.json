@@ -4426,6 +4426,9 @@
         "nodeProviderNICoMachineResult": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoMachineResult"
         },
+        "nodeProviderNICoNetworkEnvironmentResult": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoNetworkEnvironmentResult"
+        },
         "nodeProviderNICoNodeClaimTraceResult": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoNodeClaimTraceResult"
         },
@@ -6368,6 +6371,85 @@
       },
       "type": "object"
     },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoNetworkEnvironmentNodeClaim": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "namespace",
+        "name"
+      ],
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoNetworkEnvironmentResult": {
+      "properties": {
+        "phase": {
+          "description": "Phase is the phase of the NetworkEnvironment, Terminating while it is being deleted.",
+          "type": "string"
+        },
+        "steps": {
+          "description": "Steps are the provisioning steps of the NetworkEnvironment, or its teardown steps while it is being deleted, in the order the platform performs them. A step that does not apply is left out.",
+          "items": {
+            "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoNetworkEnvironmentStep"
+          },
+          "type": "array"
+        },
+        "stuckStep": {
+          "description": "StuckStep is the first step that is not done. Unset when every step is done or left in place.",
+          "type": "string"
+        },
+        "tenant": {
+          "description": "Tenant is the Tenant the NetworkEnvironment belongs to. Unset when it is the platform's.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "steps"
+      ],
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoNetworkEnvironmentStep": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "message": {
+          "description": "Message is why the step is not done.",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "nodeClaims": {
+          "description": "NodeClaims are the NodeClaims that hold the NetworkEnvironment, on the step that waits for them.",
+          "items": {
+            "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoNetworkEnvironmentNodeClaim"
+          },
+          "type": "array"
+        },
+        "objects": {
+          "description": "Objects are the NICo objects of the step. The subnets of the VPC are listed with it, and gate no step but the teardown step that deletes them.",
+          "items": {
+            "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoObject"
+          },
+          "type": "array"
+        },
+        "result": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "result"
+      ],
+      "type": "object"
+    },
     "com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoNodeClaimTraceResult": {
       "properties": {
         "consumer": {
@@ -6465,7 +6547,7 @@
           "type": "string"
         },
         "statusHistory": {
-          "description": "StatusHistory is the statuses NICo reports for an Instance or a tenant account with the message of each, newest first.",
+          "description": "StatusHistory is the statuses NICo reports for an Instance, a tenant account, a VPC or a VPC prefix with the message of each, newest first.",
           "items": {
             "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.management.v1.NodeProviderNICoMachineStatus"
           },
