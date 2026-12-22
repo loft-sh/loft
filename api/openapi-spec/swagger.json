@@ -15674,6 +15674,36 @@
       ],
       "type": "object"
     },
+    "com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineRegistrationMetadata": {
+      "description": "MachineRegistrationMetadata is the metadata the platform sets on the host.",
+      "properties": {
+        "annotations": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Annotations are set on the host.",
+          "type": "object"
+        },
+        "labels": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Labels are set on the host.",
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineRegistrationMetal3": {
+      "description": "MachineRegistrationMetal3 holds metal3-only host settings.",
+      "properties": {
+        "bareMetalHost": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
+          "description": "BareMetalHost is laid over the BareMetalHost spec the platform writes. Only automatedCleaningMode, rootDeviceHints, bootMode, architecture and description are accepted; set bmcs.host.disableCertificateVerification instead of bmc.disableCertificateVerification."
+        }
+      },
+      "type": "object"
+    },
     "com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineRegistrationSpec": {
       "description": "MachineRegistrationSpec is what the platform writes the machine's host from.",
       "properties": {
@@ -15688,6 +15718,14 @@
         "hostName": {
           "description": "HostName is the machine's host name at its node provider (metal3: the BareMetalHost name). The Machine is named \"<providerRef>.<hostName>\": leave metadata.name empty or set it to that.",
           "type": "string"
+        },
+        "metadata": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineRegistrationMetadata",
+          "description": "Metadata is the only source of the labels and annotations the platform sets on the host."
+        },
+        "metal3": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineRegistrationMetal3",
+          "description": "Metal3 holds metal3-only host settings."
         }
       },
       "required": [
