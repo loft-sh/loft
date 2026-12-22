@@ -4609,7 +4609,7 @@
       "type": "object"
     },
     "com.github.loft-sh.api.v5.pkg.apis.management.v1.Machine": {
-      "description": "Machine is a read-only mirror of one physical machine in a bare metal provider's inventory. Managed exclusively by the platform's inventory sync.",
+      "description": "Machine is one physical machine in a bare metal provider's inventory, mirrored by the platform's inventory sync or registered by a platform admin through spec.registration.",
       "properties": {
         "apiVersion": {
           "description": "APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
@@ -4765,7 +4765,7 @@
       ]
     },
     "com.github.loft-sh.api.v5.pkg.apis.management.v1.MachineSpec": {
-      "description": "MachineSpec holds the mirror's identity.",
+      "description": "MachineSpec holds the machine's identity and registration.",
       "properties": {
         "displayName": {
           "description": "DisplayName is shown in the UI; providers fill it from their native naming (metal3: the BareMetalHost name, NICo: the machine hostname).",
@@ -4774,6 +4774,10 @@
         "providerRef": {
           "description": "ProviderRef is the NodeProvider whose inventory this machine mirrors.",
           "type": "string"
+        },
+        "registration": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineRegistrationSpec",
+          "description": "Registration registers the machine with its node provider: the platform writes the host (metal3: a BareMetalHost) and owns the Machine. Only platform admins set it, only at create, and it cannot be changed afterwards. Tenants never see it."
         }
       },
       "type": "object"
@@ -15547,6 +15551,67 @@
           "description": "ReadTime is when the settings behind the profile results were read. The retry of a RebootRequired or ReadFailed profile counts from it."
         }
       },
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineRegistrationBMC": {
+      "description": "MachineRegistrationBMC is one BMC.",
+      "properties": {
+        "address": {
+          "description": "Address is the BMC URL (metal3: redfish://..., ipmi://...).",
+          "type": "string"
+        },
+        "credentialsName": {
+          "description": "CredentialsName names the Secret with the BMC login, next to the host. The platform never reads or writes it.",
+          "type": "string"
+        },
+        "disableCertificateVerification": {
+          "description": "DisableCertificateVerification skips the TLS certificate check when the platform and the provider talk to the BMC (metal3: BareMetalHost spec.bmc.disableCertificateVerification).",
+          "type": "boolean"
+        },
+        "macAddress": {
+          "description": "MACAddress is the BMC's MAC address.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineRegistrationBMCs": {
+      "description": "MachineRegistrationBMCs lists a machine's BMCs.",
+      "properties": {
+        "dpu": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineRegistrationBMC",
+          "description": "DPU is the BMC of the machine's DPU. Not supported yet: leave it empty or out."
+        },
+        "host": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineRegistrationBMC",
+          "description": "Host is the machine's own BMC. Its MAC address identifies the machine within its node provider."
+        }
+      },
+      "required": [
+        "host"
+      ],
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineRegistrationSpec": {
+      "description": "MachineRegistrationSpec is what the platform writes the machine's host from.",
+      "properties": {
+        "bmcs": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineRegistrationBMCs",
+          "description": "BMCs are the machine's baseboard management controllers."
+        },
+        "bootMACAddress": {
+          "description": "BootMACAddress is the MAC address of the NIC the machine PXE boots from. Required for metal3.",
+          "type": "string"
+        },
+        "hostName": {
+          "description": "HostName is the machine's host name at its node provider (metal3: the BareMetalHost name). The Machine is named \"<providerRef>.<hostName>\": leave metadata.name empty or set it to that.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hostName",
+        "bmcs"
+      ],
       "type": "object"
     },
     "com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineSelection": {
