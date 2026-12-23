@@ -1,0 +1,31 @@
+{{- /*
+Lets the apiservice proxies read the request-header (front-proxy) CA and allowed names that
+kube-apiserver publishes in kube-system/extension-apiserver-authentication, through the
+built-in Role every aggregated API server binds. Skipped in embedded mode, where the platform
+reads them from its own embedded API server as an admin.
+*/}}
+{{- $skipForEmbedded := or (include "loft.embedded" .) (include "loft.multiRegionEnabled" .) -}}
+{{- if not $skipForEmbedded }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ template "loft.fullname" . }}-{{ .Release.Namespace }}-auth-reader
+  namespace: kube-system
+  labels:
+    app: {{ template "loft.fullname" . }}
+    chart: "{{ .Chart.Name }}-{{ .Chart.Version }}"
+    release: "{{ .Release.Name }}"
+    heritage: "{{ .Release.Service }}"
+  {{- if .Values.commonAnnotations }}
+  annotations:
+    {{- toYaml .Values.commonAnnotations | nindent 4 }}
+  {{- end }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ template "loft.serviceAccountName" . }}
+    namespace: {{ .Release.Namespace }}
+roleRef:
+  kind: Role
+  name: extension-apiserver-authentication-reader
+  apiGroup: rbac.authorization.k8s.io
+{{- end }}
