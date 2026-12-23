@@ -4828,7 +4828,7 @@
         },
         "registration": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineRegistrationStatus",
-          "description": "Registration is the platform's record of what it writes to the node provider for a machine registered through spec.registration. Only the registration controller writes it; the inventory sync keeps it as it is."
+          "description": "Registration is the platform's record of what it writes to the node provider for a machine registered through spec.registration. Only the registration controller writes it; the inventory sync keeps it as it is. Tenants never see it."
         },
         "system": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineSystem",
