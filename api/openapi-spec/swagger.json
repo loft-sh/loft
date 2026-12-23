@@ -4826,6 +4826,10 @@
           "description": "Reason is the provider's own name for the state behind the phase, kept verbatim: a metal3 provisioning state or errorType, a NICo machine status or health alert id.",
           "type": "string"
         },
+        "registration": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineRegistrationStatus",
+          "description": "Registration is the platform's record of what it writes to the node provider for a machine registered through spec.registration. Only the registration controller writes it; the inventory sync keeps it as it is."
+        },
         "system": {
           "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineSystem",
           "description": "System is the machine's observed runtime state (assigned addressing and similar), as opposed to the physical inventory in Hardware."
@@ -15736,6 +15740,33 @@
       ],
       "type": "object"
     },
+    "com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineRegistrationBareMetalHostRef": {
+      "description": "MachineRegistrationBareMetalHostRef locates the BareMetalHost the platform writes for a registered machine.",
+      "properties": {
+        "cluster": {
+          "description": "Cluster is the cluster the host is written to.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name is the name of the host.",
+          "type": "string"
+        },
+        "namespace": {
+          "description": "Namespace is the namespace of the host.",
+          "type": "string"
+        },
+        "uid": {
+          "description": "UID is the UID of the host the platform wrote. Once set, the platform never writes the host again.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "cluster",
+        "namespace",
+        "name"
+      ],
+      "type": "object"
+    },
     "com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineRegistrationMetadata": {
       "description": "MachineRegistrationMetadata is the metadata the platform sets on the host.",
       "properties": {
@@ -15762,6 +15793,16 @@
         "bareMetalHost": {
           "$ref": "#/definitions/io.k8s.apimachinery.pkg.runtime.RawExtension",
           "description": "BareMetalHost is laid over the BareMetalHost spec the platform writes. Only automatedCleaningMode, rootDeviceHints, bootMode, architecture and description are accepted; set bmcs.host.disableCertificateVerification instead of bmc.disableCertificateVerification."
+        }
+      },
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineRegistrationMetal3Status": {
+      "description": "MachineRegistrationMetal3Status records the metal3 objects the platform writes for a registered machine.",
+      "properties": {
+        "bareMetalHost": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineRegistrationBareMetalHostRef",
+          "description": "BareMetalHost is where the platform writes the machine's BareMetalHost. It is recorded before the host is created and its location never changes afterwards."
         }
       },
       "type": "object"
@@ -15794,6 +15835,24 @@
         "hostName",
         "bmcs"
       ],
+      "type": "object"
+    },
+    "com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineRegistrationStatus": {
+      "description": "MachineRegistrationStatus records what the platform writes to the node provider for a registered machine.",
+      "properties": {
+        "createAttemptedTime": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Time",
+          "description": "CreateAttemptedTime is when the platform first tried to create the provider record. Without it, the finalizer knows no record can exist and releases the machine right away."
+        },
+        "driftStoppedTime": {
+          "$ref": "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.Time",
+          "description": "DriftStoppedTime is when the platform first saw the provider record in use or the machine claimed; from then on it no longer corrects the record."
+        },
+        "metal3": {
+          "$ref": "#/definitions/com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineRegistrationMetal3Status",
+          "description": "Metal3 records the BareMetalHost the platform writes for a metal3 node provider."
+        }
+      },
       "type": "object"
     },
     "com.github.loft-sh.api.v5.pkg.apis.storage.v1.MachineSelection": {
